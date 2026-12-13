@@ -311,10 +311,6 @@
                   class="px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase tracking-wider text-cobalt dark:text-bpCyan hover:border-cobalt dark:hover:border-bpCyan transition-colors">
                   SWITCH: FULL-SCALE
                 </button>
-                <button id="heroMotionToggle" type="button"
-                  class="px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase tracking-wider text-amberDraft dark:text-bpAmber hover:border-cobalt dark:hover:border-bpCyan transition-colors">
-                  PAUSE MOTION
-                </button>
               </div>
             </div>
           </div>
@@ -537,7 +533,7 @@
         <!-- PROJECT 01: JAPI WIND TUNNEL -->
         <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
           <!-- Transparent 3D CAD Viewport -->
-          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-slate-900/[0.045] dark:bg-transparent">
             <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
               01
             </span>
@@ -581,12 +577,12 @@
         <!-- PROJECT 02: JOHN DEERE 9RX HOOD MECHANISM (DESIGN O80) -->
         <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
           <!-- Transparent 3D CAD Viewport -->
-          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-slate-900/[0.045] dark:bg-transparent">
             <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
               02
             </span>
             <span class="pointer-events-none absolute top-3 right-3 z-10 px-2 py-0.5 rounded bg-paperCard/80 dark:bg-bpCard/80 border border-paperBorder dark:border-bpBorder font-mono text-[10px] text-cobalt dark:text-bpCyan">
-              3D CAD &bull; LIVE MOTION
+              3D CAD &bull; ORBIT
             </span>
             <div id="cad-jd" class="cad-canvas-wrap w-full h-full"></div>
           </div>
@@ -622,7 +618,7 @@
         <!-- PROJECT 03: BAJA SAE SUSPENSION -->
         <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
           <!-- Transparent 3D CAD Viewport -->
-          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-slate-900/[0.045] dark:bg-transparent">
             <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
               03
             </span>
@@ -663,7 +659,7 @@
         <!-- PROJECT 04: BOSCH EPS INTEGRATION -->
         <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
           <!-- Transparent 3D CAD Viewport -->
-          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-slate-900/[0.045] dark:bg-transparent">
             <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
               04
             </span>
@@ -1592,47 +1588,87 @@
 
     // ---------- 6. THREE.JS TRANSPARENT 3D CAD VIEWERS (.GLB + PROCEDURAL FALLBACK) ----------
     const viewers = [];
-    let heroMotionPlaying = true;
 
-    const heroMotionToggle = document.getElementById('heroMotionToggle');
-    if (heroMotionToggle) {
-      heroMotionToggle.addEventListener('click', () => {
-        heroMotionPlaying = !heroMotionPlaying;
-        heroMotionToggle.textContent = heroMotionPlaying ? 'PAUSE MOTION' : 'PLAY MOTION';
-      });
+    // Strip embedded non-web textures (e.g. SolidWorks BMP/TIFF) from a .glb binary while keeping 100% of geometry & base colors
+    function stripGlbTextures(arrayBuffer) {
+      try {
+        const view = new DataView(arrayBuffer);
+        if (view.getUint32(0, true) !== 0x46546C67) return null; // 'glTF'
+        const jsonChunkLength = view.getUint32(12, true);
+        if (view.getUint32(16, true) !== 0x4E4F534A) return null; // 'JSON'
+
+        const jsonBytes = new Uint8Array(arrayBuffer, 20, jsonChunkLength);
+        const gltfJson = JSON.parse(new TextDecoder('utf-8').decode(jsonBytes));
+
+        delete gltfJson.images;
+        delete gltfJson.textures;
+        delete gltfJson.samplers;
+        if (Array.isArray(gltfJson.materials)) {
+          gltfJson.materials.forEach((mat) => {
+            delete mat.normalTexture;
+            delete mat.occlusionTexture;
+            delete mat.emissiveTexture;
+            if (mat.pbrMetallicRoughness) {
+              delete mat.pbrMetallicRoughness.baseColorTexture;
+              delete mat.pbrMetallicRoughness.metallicRoughnessTexture;
+            }
+            if (mat.extensions) {
+              delete mat.extensions.KHR_materials_pbrSpecularGlossiness;
+            }
+          });
+        }
+
+        const rawNewJsonBytes = new TextEncoder().encode(JSON.stringify(gltfJson));
+        const padLen = (4 - (rawNewJsonBytes.length % 4)) % 4;
+        const paddedJsonLen = rawNewJsonBytes.length + padLen;
+
+        const restOffset = 20 + jsonChunkLength;
+        const restLen = arrayBuffer.byteLength - restOffset;
+        const totalLen = 20 + paddedJsonLen + restLen;
+
+        const out = new Uint8Array(totalLen);
+        const outView = new DataView(out.buffer);
+        outView.setUint32(0, 0x46546C67, true);
+        outView.setUint32(4, 2, true);
+        outView.setUint32(8, totalLen, true);
+        outView.setUint32(12, paddedJsonLen, true);
+        outView.setUint32(16, 0x4E4F534A, true);
+
+        out.set(rawNewJsonBytes, 20);
+        for (let i = 0; i < padLen; i++) out[20 + rawNewJsonBytes.length + i] = 0x20;
+        if (restLen > 0) out.set(new Uint8Array(arrayBuffer, restOffset), 20 + paddedJsonLen);
+        return out.buffer;
+      } catch (e) {
+        return null;
+      }
     }
 
-    // Procedural Studio Environment Map (eliminates dull/dark reflections on metallic SolidWorks .glb exports)
+    // Balanced Studio Environment Map (crisp contrast without blowing out light-colored CAD parts)
     function createStudioEnvMap(renderer) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       pmrem.compileEquirectangularShader();
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x1e293b);
 
-      const panelMatTop = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const panelMatWarm = new THREE.MeshBasicMaterial({ color: 0xfff7ed });
-      const panelMatCool = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
-      const panelMatFloor = new THREE.MeshBasicMaterial({ color: 0x475569 });
+      const panelMatTop = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 });
+      const panelMatWarm = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const panelMatCool = new THREE.MeshBasicMaterial({ color: 0x64748b });
+      const panelMatFloor = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
-      const topLight = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), panelMatTop);
-      topLight.position.set(0, 8, 0);
+      const topLight = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), panelMatTop);
+      topLight.position.set(0, 9, 0);
       topLight.rotation.x = Math.PI / 2;
       envScene.add(topLight);
 
-      const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), panelMatWarm);
-      leftPanel.position.set(-8, 2, 3);
+      const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), panelMatWarm);
+      leftPanel.position.set(-9, 2, 3);
       leftPanel.rotation.y = Math.PI / 2;
       envScene.add(leftPanel);
 
-      const rightPanel = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), panelMatCool);
-      rightPanel.position.set(8, 2, -3);
+      const rightPanel = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), panelMatCool);
+      rightPanel.position.set(9, 2, -3);
       rightPanel.rotation.y = -Math.PI / 2;
       envScene.add(rightPanel);
-
-      const frontPanel = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), panelMatTop);
-      frontPanel.position.set(0, 3, 9);
-      frontPanel.rotation.y = Math.PI;
-      envScene.add(frontPanel);
 
       const floorPanel = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), panelMatFloor);
       floorPanel.position.set(0, -6, 0);
@@ -1662,30 +1698,30 @@
         this.renderer.setClearColor(0x000000, 0); // Fully transparent canvas
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.28;
+        this.renderer.toneMappingExposure = 0.92;
         this.container.appendChild(this.renderer.domElement);
 
-        // Apply Procedural Studio Environment for crisp metallic & painted CAD appearance
+        // Apply Balanced Studio Environment
         try {
           this.scene.environment = createStudioEnvMap(this.renderer);
         } catch (e) {}
 
-        // Crisp 3-Point Studio Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+        // Balanced 3-Point Engineering Lighting (prevents washed-out highlights on light backgrounds)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.22);
         this.scene.add(ambientLight);
 
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.9);
+        const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.45);
         this.scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
         keyLight.position.set(6, 10, 7);
         this.scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.75);
-        fillLight.position.set(-6, 3, 6);
+        const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.35);
+        fillLight.position.set(-6, 2, 6);
         this.scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.5);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.25);
         rimLight.position.set(-6, 5, -7);
         this.scene.add(rimLight);
 
@@ -1713,6 +1749,72 @@
         viewers.push(this);
       }
 
+      mountGltfScene(gltf, glbPath) {
+        const model = gltf.scene;
+        let meshCount = 0;
+
+        model.traverse((node) => {
+          if (node.isMesh) {
+            meshCount++;
+            node.frustumCulled = false;
+            if (node.material) {
+              const mats = Array.isArray(node.material) ? node.material : [node.material];
+              mats.forEach((mat) => {
+                mat.side = THREE.DoubleSide;
+                if (typeof mat.envMapIntensity === 'number') mat.envMapIntensity = 0.55;
+                if (typeof mat.metalness === 'number' && mat.metalness > 0.75) mat.metalness = 0.55;
+                if (typeof mat.roughness === 'number' && mat.roughness < 0.25) mat.roughness = 0.35;
+                // Slightly deepen blown-out pure-white SolidWorks default materials for crisp contrast
+                if (mat.color && !mat.map && mat.color.r > 0.9 && mat.color.g > 0.9 && mat.color.b > 0.9) {
+                  mat.color.multiplyScalar(0.76);
+                }
+                if (mat.transparent && mat.opacity === 0) {
+                  mat.transparent = false;
+                  mat.opacity = 1;
+                }
+                mat.needsUpdate = true;
+              });
+            }
+          }
+        });
+
+        if (meshCount === 0) {
+          this.animateFn = this.buildProceduralFn(this.root);
+          return;
+        }
+
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3();
+        model.traverse((node) => {
+          if (node.isMesh && node.geometry) {
+            node.geometry.computeBoundingBox();
+            if (node.geometry.boundingBox && !node.geometry.boundingBox.isEmpty()) {
+              box.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld));
+            }
+          }
+        });
+        if (box.isEmpty()) box.setFromObject(model);
+
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        if (!isFinite(maxDim) || maxDim <= 0) {
+          this.animateFn = this.buildProceduralFn(this.root);
+          return;
+        }
+
+        const scale = 3.2 / maxDim;
+        const wrapper = new THREE.Group();
+        model.position.set(-center.x, -center.y, -center.z);
+        wrapper.add(model);
+        wrapper.scale.setScalar(scale);
+
+        this.root.add(wrapper);
+        this.controls.target.set(0, 0, 0);
+        this.controls.update();
+        console.info('[CADViewer] Loaded real .glb:', glbPath, '| meshes:', meshCount);
+      }
+
       loadModel(glbPath) {
         while (this.root.children.length > 0) {
           this.root.remove(this.root.children[0]);
@@ -1721,8 +1823,6 @@
 
         if (glbPath && THREE.GLTFLoader && window.location.protocol !== 'file:') {
           const loader = new THREE.GLTFLoader();
-
-          // Enable Draco decompression for compressed .glb exports
           if (THREE.DRACOLoader) {
             const dracoLoader = new THREE.DRACOLoader();
             dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
@@ -1731,87 +1831,32 @@
 
           loader.load(
             glbPath,
-            (gltf) => {
-              const model = gltf.scene;
-              let meshCount = 0;
-
-              // Enhance SolidWorks / Blender PBR materials for crisp studio lighting
-              model.traverse((node) => {
-                if (node.isMesh) {
-                  meshCount++;
-                  node.frustumCulled = false;
-                  if (node.material) {
-                    const mats = Array.isArray(node.material) ? node.material : [node.material];
-                    mats.forEach((mat) => {
-                      mat.side = THREE.DoubleSide;
-                      if (typeof mat.envMapIntensity === 'number') {
-                        mat.envMapIntensity = 1.25;
-                      }
-                      if (typeof mat.metalness === 'number' && mat.metalness > 0.8) {
-                        mat.metalness = 0.72;
-                      }
-                      if (typeof mat.roughness === 'number' && mat.roughness < 0.18) {
-                        mat.roughness = 0.22;
-                      }
-                      // Fix SolidWorks exports where opaque parts accidentally get opacity=0
-                      if (mat.transparent && mat.opacity === 0) {
-                        mat.transparent = false;
-                        mat.opacity = 1;
-                      }
-                      mat.needsUpdate = true;
-                    });
-                  }
-                }
-              });
-
-              if (meshCount === 0) {
-                console.warn('[CADViewer] .glb contained 0 meshes:', glbPath);
-                this.animateFn = this.buildProceduralFn(this.root);
-                return;
-              }
-
-              // Compute exact bounding box strictly from meshes after matrix update
-              model.updateMatrixWorld(true);
-              const box = new THREE.Box3();
-              model.traverse((node) => {
-                if (node.isMesh && node.geometry) {
-                  node.geometry.computeBoundingBox();
-                  if (node.geometry.boundingBox && !node.geometry.boundingBox.isEmpty()) {
-                    const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
-                    box.union(meshBox);
-                  }
-                }
-              });
-
-              if (box.isEmpty()) {
-                box.setFromObject(model);
-              }
-
-              const size = box.getSize(new THREE.Vector3());
-              const center = box.getCenter(new THREE.Vector3());
-              const maxDim = Math.max(size.x, size.y, size.z);
-
-              if (!isFinite(maxDim) || maxDim <= 0) {
-                console.warn('[CADViewer] Invalid bounding box for .glb:', glbPath);
-                this.animateFn = this.buildProceduralFn(this.root);
-                return;
-              }
-
-              const scale = 3.2 / maxDim;
-              const wrapper = new THREE.Group();
-              model.position.set(-center.x, -center.y, -center.z);
-              wrapper.add(model);
-              wrapper.scale.setScalar(scale);
-
-              this.root.add(wrapper);
-              this.controls.target.set(0, 0, 0);
-              this.controls.update();
-              console.info('[CADViewer] Loaded real .glb:', glbPath, '| meshes:', meshCount);
-            },
+            (gltf) => this.mountGltfScene(gltf, glbPath),
             undefined,
             (err) => {
-              console.warn('[CADViewer] Failed to load .glb:', glbPath, err);
-              this.animateFn = this.buildProceduralFn(this.root);
+              // Auto-recovery for SolidWorks .glb exports with undecodable BMP/TIFF textures
+              fetch(glbPath)
+                .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(res.status)))
+                .then((buf) => {
+                  const cleanBuf = stripGlbTextures(buf);
+                  if (!cleanBuf) throw err;
+                  loader.parse(
+                    cleanBuf,
+                    '',
+                    (gltf) => {
+                      console.info('[CADViewer] Recovered .glb (stripped incompatible SolidWorks textures):', glbPath);
+                      this.mountGltfScene(gltf, glbPath);
+                    },
+                    (parseErr) => {
+                      console.warn('[CADViewer] Failed to recover .glb:', glbPath, parseErr);
+                      this.animateFn = this.buildProceduralFn(this.root);
+                    }
+                  );
+                })
+                .catch(() => {
+                  console.warn('[CADViewer] Failed to load .glb:', glbPath, err);
+                  this.animateFn = this.buildProceduralFn(this.root);
+                });
             }
           );
         } else {
@@ -1924,17 +1969,8 @@
       assembly.add(hoodPivot);
       root.add(assembly);
 
-      // Smooth Kinematic Animation Loop
-      let phase = 0;
-      return (dt) => {
-        if (!isHero || heroMotionPlaying) {
-          phase += 0.018;
-        }
-        const s = (Math.sin(phase) + 1) * 0.5; // 0 to 1
-        hoodPivot.rotation.z = -0.35 + s * 0.72;
-        actRod.position.x = 1.25 + s * 0.48;
-        actGroup.rotation.z = 0.06 + s * 0.12;
-      };
+      // Static display (no kinematic oscillation; smooth orbit rotation only)
+      return null;
     }
 
     // Procedural CAD 2: JAPI Open-Circuit Suction Wind Tunnel
