@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galo Aréchiga Gutiérrez — Mechanical & Vehicle Engineering Portfolio</title>
+
+  <!-- Google Fonts: Space Grotesk (Headings), Source Serif 4 (Editorial), JetBrains Mono (GD&T / Metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            serif: ['Source Serif 4', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            // Light Drafting Sheet Palette
+            paper: '#F6F4EF',
+            paperCard: '#FFFFFF',
+            paperBorder: '#DDD6C7',
+            ink: '#111827',
+            inkMuted: '#4B5563',
+            cobalt: '#1D4ED8',
+            amberDraft: '#B45309',
+            // Dark Blueprint Palette
+            bpBg: '#0B1520',
+            bpCard: '#101E2E',
+            bpBorder: '#1E344B',
+            bpText: '#F1F5F9',
+            bpMuted: '#94A3B8',
+            bpCyan: '#38BDF8',
+            bpAmber: '#F59E0B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js (r128) + OrbitControls + GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <style>
+    /* Dual-Layer Millimeter Engineering Grid (24px minor + 120px major) */
+    .engineering-grid {
+      background-color: #F6F4EF;
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(29, 78, 216, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.035) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      background-position: -1px -1px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .dark .engineering-grid {
+      background-color: #0B1520;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      background-position: -1px -1px;
+    }
+
+    /* ASME Y14.5-2018 Feature Control Frame */
+    .gdt-frame {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid currentColor;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 0.03em;
+    }
+    .gdt-cell {
+      padding: 4px 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gdt-cell + .gdt-cell {
+      border-left: 1px solid currentColor;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Card Hover Lift */
+    .project-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Transparent 3D Canvas Styling */
+    .cad-canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+      cursor: grab;
+    }
+    .cad-canvas-wrap canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Custom Scrollbar for Modals */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="engineering-grid text-ink dark:text-bpText font-sans antialiased selection:bg-cobalt/20 dark:selection:bg-bpCyan/25 overflow-x-hidden">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-paper/85 dark:bg-bpBg/85 border-b border-paperBorder dark:border-bpBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Brand + Drawing Tag -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="font-mono font-bold text-sm tracking-wider uppercase text-ink dark:text-bpText group-hover:text-cobalt dark:group-hover:text-bpCyan transition-colors">
+          GALO ARÉCHIGA
+        </span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-paperBorder dark:border-bpBorder bg-paperCard/70 dark:bg-bpCard/80 font-mono text-[10px] tracking-widest text-amberDraft dark:text-bpAmber">
+          REV 2026.12
+        </span>
+      </a>
+
+      <!-- Center: Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 font-mono text-xs tracking-wider uppercase text-inkMuted dark:text-bpMuted">
+        <a href="#projects" class="hover:text-cobalt dark:hover:text-bpCyan transition-colors">Projects</a>
+        <a href="#experience" class="hover:text-cobalt dark:hover:text-bpCyan transition-colors">Experience</a>
+        <a href="#skills" class="hover:text-cobalt dark:hover:text-bpCyan transition-colors">Skills</a>
+        <a href="#contact" class="hover:text-cobalt dark:hover:text-bpCyan transition-colors">Credentials</a>
+      </nav>
+
+      <!-- Right: Theme Toggle + PDF Button + Mobile Menu -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="themeToggle" type="button" aria-label="Toggle Blueprint / Drafting Theme"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-paperBorder dark:border-bpBorder bg-paperCard/90 dark:bg-bpCard/90 font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+          <span id="themeDot" class="w-2 h-2 rounded-full bg-bpCyan inline-block"></span>
+          <span id="themeLabel">DRAFTING</span>
+        </button>
+
+        <a href="Portfolio_Galo_Arechiga.pdf" target="_blank" rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cobalt dark:bg-bpCyan text-white dark:text-bpBg font-mono text-[11px] font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity">
+          PDF Portfolio &nearr;
+        </a>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Toggle Mobile Menu"
+          class="lg:hidden inline-flex items-center px-3 py-1.5 rounded-md border border-paperBorder dark:border-bpBorder bg-paperCard/90 dark:bg-bpCard/90 font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText">
+          MENU
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-paperBorder dark:border-bpBorder bg-paperCard/95 dark:bg-bpCard/95 px-4 py-4">
+      <div class="flex flex-col gap-3 font-mono text-xs uppercase tracking-wider">
+        <a href="#projects" class="mobile-link py-1.5 text-ink dark:text-bpText hover:text-cobalt dark:hover:text-bpCyan">01. Selected Projects</a>
+        <a href="#experience" class="mobile-link py-1.5 text-ink dark:text-bpText hover:text-cobalt dark:hover:text-bpCyan">02. Experience &amp; Leadership</a>
+        <a href="#skills" class="mobile-link py-1.5 text-ink dark:text-bpText hover:text-cobalt dark:hover:text-bpCyan">03. Skills &amp; Tools</a>
+        <a href="#contact" class="mobile-link py-1.5 text-ink dark:text-bpText hover:text-cobalt dark:hover:text-bpCyan">04. Credentials &amp; Contact</a>
+        <a href="Portfolio_Galo_Arechiga.pdf" target="_blank" rel="noopener noreferrer" class="py-1.5 text-cobalt dark:text-bpCyan font-semibold">Download PDF Portfolio &nearr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6">
+
+    <!-- ==================== HERO SECTION (2-COLUMN + FLOATING 3D CAD) ==================== -->
+    <section class="pt-10 pb-12 sm:pt-16 sm:pb-16 border-b border-paperBorder dark:border-bpBorder">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+        <!-- Left Column: Identity & CTAs -->
+        <div class="lg:col-span-7 reveal">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <span class="font-mono text-[11px] sm:text-xs tracking-widest uppercase text-amberDraft dark:text-bpAmber font-semibold">
+              MECHANICAL ENGINEERING &bull; CAE &rarr; HARDWARE &bull; GUADALAJARA, MX
+            </span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-ink dark:text-bpText leading-[1.05] mb-5">
+            Galo Aréchiga Gutiérrez
+          </h1>
+
+          <p class="font-serif text-lg sm:text-xl text-inkMuted dark:text-bpMuted leading-relaxed max-w-2xl mb-6">
+            Mechanical Engineering undergraduate (<span class="text-ink dark:text-bpText font-medium">#1 in Cohort, 94.55/100</span>) bridging FEA, CFD, and analytical mechanism design with hands-on manufacturing and automotive validation.
+          </p>
+
+          <!-- Availability Pill -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 backdrop-blur-sm mb-5">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span class="font-mono text-[11px] sm:text-xs text-ink dark:text-bpText">
+              Available for 6&ndash;13 month international placements &bull; Summer 2027
+            </span>
+          </div>
+
+          <!-- GD&T Feature Control Frame Accent -->
+          <div class="flex flex-wrap items-center gap-3 mb-7 text-cobalt dark:text-bpCyan">
+            <div class="gdt-frame bg-paperCard/70 dark:bg-bpCard/70">
+              <span class="gdt-cell font-bold">&#8982;</span>
+              <span class="gdt-cell">&Oslash;0.2</span>
+              <span class="gdt-cell">A</span>
+              <span class="gdt-cell">B</span>
+              <span class="gdt-cell">C</span>
+            </div>
+            <span class="font-mono text-[11px] tracking-wider text-inkMuted dark:text-bpMuted">
+              ASME Y14.5-2018 &bull; SCALE 1:1 &bull; REV C
+            </span>
+          </div>
+
+          <!-- Action CTAs -->
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="#projects"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cobalt dark:bg-bpCyan text-white dark:text-bpBg font-mono text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity">
+              Explore Projects &darr;
+            </a>
+
+            <a href="Portfolio_Galo_Arechiga.pdf" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 font-mono text-xs font-medium uppercase tracking-wider text-ink dark:text-bpText hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+              Download PDF Portfolio
+            </a>
+
+            <div class="flex items-center gap-2">
+              <a href="https://linkedin.com/in/galo" target="_blank" rel="noopener noreferrer"
+                class="px-3.5 py-2.5 rounded-lg border border-paperBorder dark:border-bpBorder bg-paperCard/50 dark:bg-bpCard/50 font-mono text-xs uppercase text-inkMuted dark:text-bpMuted hover:text-cobalt dark:hover:text-bpCyan hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                LinkedIn &nearr;
+              </a>
+              <a href="https://github.com/PandiLog" target="_blank" rel="noopener noreferrer"
+                class="px-3.5 py-2.5 rounded-lg border border-paperBorder dark:border-bpBorder bg-paperCard/50 dark:bg-bpCard/50 font-mono text-xs uppercase text-inkMuted dark:text-bpMuted hover:text-cobalt dark:hover:text-bpCyan hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                GitHub &nearr;
+              </a>
+              <a href="mailto:galo.arechiga@gmail.com"
+                class="px-3.5 py-2.5 rounded-lg border border-paperBorder dark:border-bpBorder bg-paperCard/50 dark:bg-bpCard/50 font-mono text-xs uppercase text-inkMuted dark:text-bpMuted hover:text-cobalt dark:hover:text-bpCyan hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                Email
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Transparent Floating Three.js 3D CAD Showcase -->
+        <div class="lg:col-span-5 reveal">
+          <div class="relative h-[340px] sm:h-[400px] w-full">
+            <!-- Corner Crosshairs (Blueprint CAD Viewport Frame) -->
+            <div class="pointer-events-none absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-cobalt/50 dark:border-bpCyan/60"></div>
+            <div class="pointer-events-none absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cobalt/50 dark:border-bpCyan/60"></div>
+            <div class="pointer-events-none absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cobalt/50 dark:border-bpCyan/60"></div>
+            <div class="pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-cobalt/50 dark:border-bpCyan/60"></div>
+
+            <!-- Transparent Three.js Canvas Container -->
+            <div id="hero-cad-canvas" class="cad-canvas-wrap w-full h-full"></div>
+
+            <!-- Top-left HUD Label -->
+            <div class="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
+              <span class="px-2 py-1 rounded bg-paperCard/80 dark:bg-bpCard/80 backdrop-blur-sm border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase tracking-wider text-cobalt dark:text-bpCyan">
+                INTERACTIVE 3D CAD &bull; DRAG TO ORBIT
+              </span>
+            </div>
+
+            <!-- Bottom HUD Controls -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+              <span id="heroModelLabel" class="pointer-events-none font-mono text-[10px] uppercase tracking-wider text-inkMuted dark:text-bpMuted bg-paperCard/75 dark:bg-bpCard/75 px-2 py-1 rounded border border-paperBorder dark:border-bpBorder">
+                JD 9RX &bull; PROTOTYPE (.GLB)
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="heroModelToggle" type="button"
+                  class="px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase tracking-wider text-cobalt dark:text-bpCyan hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                  SWITCH: FULL-SCALE
+                </button>
+                <button id="heroMotionToggle" type="button"
+                  class="px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase tracking-wider text-amberDraft dark:text-bpAmber hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                  PAUSE MOTION
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== PERSONAL HIGHLIGHTS STRIP ("ENGINEER & BUILDER") ==================== -->
+    <section class="py-10 sm:py-12 border-b border-paperBorder dark:border-bpBorder">
+      <div class="flex items-center gap-3 mb-6 reveal">
+        <span class="font-mono text-xs font-semibold text-amberDraft dark:text-bpAmber">DATUM [A]</span>
+        <h2 class="font-mono text-xs uppercase tracking-widest text-ink dark:text-bpText font-bold whitespace-nowrap">
+          Engineer &amp; Builder
+        </h2>
+        <div class="h-px bg-paperBorder dark:bg-bpBorder flex-1"></div>
+        <span class="font-mono text-[10px] uppercase tracking-wider text-inkMuted dark:text-bpMuted hidden sm:inline">
+          Click any photo to inspect
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal">
+        <!-- Personal Card 1: Baja SAE Podium -->
+        <button type="button"
+          onclick="openMediaLightbox('assets/images/FotoMia.JPG', 'Baja SAE Competition Podium Recognition', 'Competition podium recognition after off-road endurance testing with MadRams.', 'image')"
+          class="project-card text-left group rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-paperBorder dark:border-bpBorder bg-paper dark:bg-bpBg">
+            <img src="assets/images/FotoMia.JPG" alt="Galo Aréchiga on Baja SAE podium"
+              class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-4 text-center">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-cobalt/40 dark:border-bpCyan/40 text-cobalt dark:text-bpCyan mb-2">IMG // READY FOR LOCAL ASSET</span>
+              <span class="font-mono text-[11px] font-semibold text-ink dark:text-bpText break-all">assets/images/FotoMia.JPG</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-paperCard/90 dark:bg-bpBg/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] font-semibold uppercase tracking-wider text-amberDraft dark:text-bpAmber">
+              BAJA SAE PODIUM
+            </span>
+          </div>
+          <div class="p-4">
+            <p class="font-serif text-sm text-inkMuted dark:text-bpMuted leading-snug">
+              Competition podium recognition after off-road endurance testing with MadRams.
+            </p>
+          </div>
+        </button>
+
+        <!-- Personal Card 2: Track Validation -->
+        <button type="button"
+          onclick="openMediaLightbox('assets/images/FotoMiaEnBajaSaeCarro.jpeg', 'Behind the Wheel — MadRams Baja SAE #03', 'Seated in MadRams #03 testing the redesigned double-wishbone front suspension.', 'image')"
+          class="project-card text-left group rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-paperBorder dark:border-bpBorder bg-paper dark:bg-bpBg">
+            <img src="assets/images/FotoMiaEnBajaSaeCarro.jpeg" alt="Galo seated in MadRams #03 Baja SAE vehicle"
+              class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-4 text-center">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-cobalt/40 dark:border-bpCyan/40 text-cobalt dark:text-bpCyan mb-2">IMG // READY FOR LOCAL ASSET</span>
+              <span class="font-mono text-[11px] font-semibold text-ink dark:text-bpText break-all">assets/images/FotoMiaEnBajaSaeCarro.jpeg</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-paperCard/90 dark:bg-bpBg/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] font-semibold uppercase tracking-wider text-cobalt dark:text-bpCyan">
+              TRACK VALIDATION
+            </span>
+          </div>
+          <div class="p-4">
+            <p class="font-serif text-sm text-inkMuted dark:text-bpMuted leading-snug">
+              Seated in MadRams #03 testing the redesigned double-wishbone front suspension.
+            </p>
+          </div>
+        </button>
+
+        <!-- Personal Card 3: #1 in Cohort -->
+        <button type="button"
+          onclick="openMediaLightbox('assets/images/HighestAcademicAverage.jpeg', 'Academic Excellence — #1 Mechanical Engineering Cohort', 'Academic Excellence ceremony with the ITESM Mechanical Engineering Director (94.55/100).', 'image')"
+          class="project-card text-left group rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-paperBorder dark:border-bpBorder bg-paper dark:bg-bpBg">
+            <img src="assets/images/HighestAcademicAverage.jpeg" alt="Academic Excellence ceremony with ITESM Director"
+              class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-4 text-center">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded border border-cobalt/40 dark:border-bpCyan/40 text-cobalt dark:text-bpCyan mb-2">IMG // READY FOR LOCAL ASSET</span>
+              <span class="font-mono text-[11px] font-semibold text-ink dark:text-bpText break-all">assets/images/HighestAcademicAverage.jpeg</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-paperCard/90 dark:bg-bpBg/90 border border-paperBorder dark:border-bpBorder font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              #1 IN COHORT
+            </span>
+          </div>
+          <div class="p-4">
+            <p class="font-serif text-sm text-inkMuted dark:text-bpMuted leading-snug">
+              Academic Excellence ceremony with the ITESM Mechanical Engineering Director (94.55/100).
+            </p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== IMPACT METRICS STRIP ==================== -->
+    <section class="py-10 sm:py-12 border-b border-paperBorder dark:border-bpBorder">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+        <!-- Metric A -->
+        <div class="relative p-4 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <span class="absolute top-3 right-3 font-mono text-[10px] text-amberDraft dark:text-bpAmber">&#9650; A</span>
+          <div class="font-mono text-3xl font-bold text-cobalt dark:text-bpCyan tracking-tight">
+            <span class="counter" data-target="65.6" data-prefix="-" data-suffix="%" data-decimals="1">-65.6%</span>
+          </div>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText font-semibold mt-1.5">
+            A-Arm Unsprung Mass
+          </p>
+          <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-0.5">
+            Front Upper A-Arm at FoS 2.57
+          </p>
+        </div>
+
+        <!-- Metric B -->
+        <div class="relative p-4 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <span class="absolute top-3 right-3 font-mono text-[10px] text-amberDraft dark:text-bpAmber">&#9650; B</span>
+          <div class="font-mono text-3xl font-bold text-cobalt dark:text-bpCyan tracking-tight">
+            <span class="counter" data-target="650" data-prefix="+" data-suffix="%" data-decimals="0">+650%</span>
+          </div>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText font-semibold mt-1.5">
+            Tooling Lifespan
+          </p>
+          <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-0.5">
+            Steel fixtures: 2 &rarr; 15+ cycles, &lt;0.5 mm drift
+          </p>
+        </div>
+
+        <!-- Metric C -->
+        <div class="relative p-4 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <span class="absolute top-3 right-3 font-mono text-[10px] text-amberDraft dark:text-bpAmber">&#9650; C</span>
+          <div class="font-mono text-3xl font-bold text-cobalt dark:text-bpCyan tracking-tight">
+            1st Place
+          </div>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText font-semibold mt-1.5">
+            Expo Ingenierías
+          </p>
+          <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-0.5">
+            Sponsor-funded JAPI Museum exhibit &bull; 300k+ visitors
+          </p>
+        </div>
+
+        <!-- Metric D -->
+        <div class="relative p-4 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <span class="absolute top-3 right-3 font-mono text-[10px] text-amberDraft dark:text-bpAmber">&#9650; D</span>
+          <div class="font-mono text-3xl font-bold text-cobalt dark:text-bpCyan tracking-tight">
+            #1
+          </div>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-ink dark:text-bpText font-semibold mt-1.5">
+            Academic Cohort
+          </p>
+          <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-0.5">
+            94.55/100 GPA &bull; Tecnológico de Monterrey
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SELECTED PROJECTS (01 - 04) ==================== -->
+    <section id="projects" class="py-14 sm:py-16 border-b border-paperBorder dark:border-bpBorder">
+      <!-- Section Header with GD&T Callout -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-10 reveal">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs font-semibold text-amberDraft dark:text-bpAmber">SEC A-A</span>
+          <h2 class="font-mono text-sm uppercase tracking-widest text-ink dark:text-bpText font-bold">
+            Selected Projects
+          </h2>
+        </div>
+        <div class="hidden sm:block h-px bg-paperBorder dark:bg-bpBorder flex-1 mx-4"></div>
+        <div class="gdt-frame text-inkMuted dark:text-bpMuted">
+          <span class="gdt-cell">&#9189;</span>
+          <span class="gdt-cell">0.05</span>
+          <span class="gdt-cell">A</span>
+        </div>
+      </div>
+
+      <!-- 2x2 Project Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+
+        <!-- PROJECT 01: JAPI WIND TUNNEL -->
+        <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <!-- Transparent 3D CAD Viewport -->
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
+              01
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 z-10 px-2 py-0.5 rounded bg-paperCard/80 dark:bg-bpCard/80 border border-paperBorder dark:border-bpBorder font-mono text-[10px] text-cobalt dark:text-bpCyan">
+              3D CAD &bull; ORBIT
+            </span>
+            <div id="cad-japi" class="cad-canvas-wrap w-full h-full"></div>
+          </div>
+
+          <div class="p-6 flex flex-col flex-1">
+            <p class="font-mono text-[11px] tracking-wider uppercase text-amberDraft dark:text-bpAmber font-semibold mb-2">
+              PRODUCT DESIGN &bull; CFD &bull; DFM/A &bull; SPONSORSHIPS
+            </p>
+            <h3 class="text-xl font-bold text-ink dark:text-bpText mb-3">
+              JAPI Interactive Wind Tunnel (Museum Exhibit)
+            </h3>
+            <p class="font-serif text-[15.5px] leading-relaxed text-inkMuted dark:text-bpMuted mb-5 flex-1">
+              JAPI (300k+ visitors) needed a permanent, child-safe wind tunnel with zero initial hardware budget and a ~110&times; Reynolds gap vs. highway speeds. I led mechanical CAD, pitched and secured Esgari and Wise Block sponsorships, and ran full-scale ANSYS Fluent CFD (80 km/h, k-&omega; SST, &lt;1M elements) on an Isuzu ELF 300 (C<sub>d</sub> = 0.66, 99.7% pressure drag) and F1 car (C<sub>l</sub> = -0.613 downforce) to size load cells and anchor exhibit summary cards. Won 1st Place Physical Prototype at Expo Ingenierías; live runs reproduced the CFD hierarchy (7.0 gf truck, 1.7 gf sedan, -0.7 gf F1).
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SOLIDWORKS</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">ANSYS FLUENT</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">3D PRINTING</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">ISO 13857</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">ARDUINO/HX711</span>
+            </div>
+            <button type="button" data-project="japi"
+              class="open-modal-btn pt-4 border-t border-paperBorder dark:border-bpBorder flex items-center justify-between w-full font-mono text-xs font-semibold uppercase tracking-wider text-cobalt dark:text-bpCyan hover:opacity-75 transition-opacity">
+              <span>SEE PROJECT DETAILS</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+        <!-- PROJECT 02: JOHN DEERE 9RX HOOD MECHANISM (DESIGN O80) -->
+        <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <!-- Transparent 3D CAD Viewport -->
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
+              02
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 z-10 px-2 py-0.5 rounded bg-paperCard/80 dark:bg-bpCard/80 border border-paperBorder dark:border-bpBorder font-mono text-[10px] text-cobalt dark:text-bpCyan">
+              3D CAD &bull; LIVE MOTION
+            </span>
+            <div id="cad-jd" class="cad-canvas-wrap w-full h-full"></div>
+          </div>
+
+          <div class="p-6 flex flex-col flex-1">
+            <p class="font-mono text-[11px] tracking-wider uppercase text-amberDraft dark:text-bpAmber font-semibold mb-2">
+              MECHANISM DESIGN &bull; MATLAB &bull; FEA &bull; GD&amp;T
+            </p>
+            <h3 class="text-xl font-bold text-ink dark:text-bpText mb-3">
+              John Deere 9RX Hood-Opening Mechanism (Design O80)
+            </h3>
+            <p class="font-serif text-[15.5px] leading-relaxed text-inkMuted dark:text-bpMuted mb-5 flex-1">
+              Opening a 45 kg tractor hood to ~65&deg; inside a 410 &times; 80 mm envelope&mdash;while holding open without power from 0 &deg;C to 80 &deg;C&mdash;required balancing high nitrogen-spring loads against a 1500 N actuator. We synthesized a 1-DOF 6-link over-center mechanism (dual Kaller X 320-080 gas springs) and solved the 9&times;9 Newton-Euler dynamics in MATLAB (992 N push / 859 N pull). I owned the Hood Plate (O4-D-S) FEA under 9,600 N spring loads, resolving an initial FoS &lt; 2 failure via hinge reinforcement and bracket re-angling to reach 124.2 MPa (FoS 2.83, 0.080 mm deflection, 0.08% mesh convergence) and issued ASME Y14.5 GD&amp;T drawings. The full-scale prototype achieved smooth 64.02&deg; self-locking operation.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SOLIDWORKS</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">MATLAB</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">FEA</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">ASME Y14.5 GD&amp;T</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SHEET METAL DFM</span>
+            </div>
+            <button type="button" data-project="johndeere"
+              class="open-modal-btn pt-4 border-t border-paperBorder dark:border-bpBorder flex items-center justify-between w-full font-mono text-xs font-semibold uppercase tracking-wider text-cobalt dark:text-bpCyan hover:opacity-75 transition-opacity">
+              <span>SEE PROJECT DETAILS</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- PROJECT 03: BAJA SAE SUSPENSION -->
+        <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <!-- Transparent 3D CAD Viewport -->
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
+              03
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 z-10 px-2 py-0.5 rounded bg-paperCard/80 dark:bg-bpCard/80 border border-paperBorder dark:border-bpBorder font-mono text-[10px] text-cobalt dark:text-bpCyan">
+              3D CAD &bull; ORBIT
+            </span>
+            <div id="cad-baja" class="cad-canvas-wrap w-full h-full"></div>
+          </div>
+
+          <div class="p-6 flex flex-col flex-1">
+            <p class="font-mono text-[11px] tracking-wider uppercase text-amberDraft dark:text-bpAmber font-semibold mb-2">
+              VEHICLE DYNAMICS &bull; FEA &bull; PYTHON &bull; MANUFACTURING
+            </p>
+            <h3 class="text-xl font-bold text-ink dark:text-bpText mb-3">
+              Baja SAE &mdash; Suspension Optimization, Python FEA &amp; Steel Tooling
+            </h3>
+            <p class="font-serif text-[15.5px] leading-relaxed text-inkMuted dark:text-bpMuted mb-5 flex-1">
+              Heavy chromoly A-arms penalized unsprung mass, manual FEA post-processing slowed iteration, and legacy MDF welding fixtures warped after two builds (&gt;3.0 mm drift). As Suspension Team Lead (8+ members), I defined worst-case landing/impact load cases, built a Python pipeline to automate stress and stiffness trade-offs, and fabricated reusable laser-cut steel fixtures. Results: -65.6% mass on the Front Upper A-Arm (FoS 2.57), +14.7% stiffness and +8.0% FoS on the Rear Lower A-Arm, and steel tooling lasting 15+ cycles with &lt;0.5 mm drift and ~50% faster assembly.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SOLIDWORKS</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">FEA</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">PYTHON (PANDAS/MATPLOTLIB)</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">CNC MACHINING</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">WELDING FIXTURES</span>
+            </div>
+            <button type="button" data-project="baja"
+              class="open-modal-btn pt-4 border-t border-paperBorder dark:border-bpBorder flex items-center justify-between w-full font-mono text-xs font-semibold uppercase tracking-wider text-cobalt dark:text-bpCyan hover:opacity-75 transition-opacity">
+              <span>SEE PROJECT DETAILS</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- PROJECT 04: BOSCH EPS INTEGRATION -->
+        <article class="project-card reveal flex flex-col rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
+          <!-- Transparent 3D CAD Viewport -->
+          <div class="relative h-56 border-b border-paperBorder dark:border-bpBorder bg-transparent">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-paperCard/90 dark:bg-bpCard/90 border border-paperBorder dark:border-bpBorder font-mono text-xs font-bold text-ink dark:text-bpText">
+              04
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 z-10 px-2 py-0.5 rounded bg-paperCard/80 dark:bg-bpCard/80 border border-paperBorder dark:border-bpBorder font-mono text-[10px] text-cobalt dark:text-bpCyan">
+              3D CAD &bull; ORBIT
+            </span>
+            <div id="cad-bosch" class="cad-canvas-wrap w-full h-full"></div>
+          </div>
+
+          <div class="p-6 flex flex-col flex-1">
+            <p class="font-mono text-[11px] tracking-wider uppercase text-amberDraft dark:text-bpAmber font-semibold mb-2">
+              SYSTEM PACKAGING &bull; KINEMATICS &bull; MODAL FEA
+            </p>
+            <h3 class="text-xl font-bold text-ink dark:text-bpText mb-3">
+              ATV Electric Power Steering (EPS) Integration &mdash; Robert Bosch Collaboration
+            </h3>
+            <p class="font-serif text-[15.5px] leading-relaxed text-inkMuted dark:text-bpMuted mb-5 flex-1">
+              Integrating a Bosch EPS rack rated for 10.5 kN axial load into a tight ATV tubular chassis risked severe bump steer and low-frequency structural resonance in the mounts. I led packaging and parametric kinematic iterations in SolidWorks Motion and MATLAB to minimize dynamic toe, validated brackets under 10.5 kN static FEA, and ran modal analysis in SIMULIA/Abaqus&mdash;adding lateral gussets that shifted the first natural frequency from 116.3 Hz to 121.4 Hz. Fabricated with sacrificial laser-cut MDF fixtures, the prototype earned an Outstanding Participation diploma from Bosch regional managers.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SOLIDWORKS MOTION</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">CATIA / 3DEXPERIENCE</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">SIMULIA ABAQUS</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">MATLAB</span>
+              <span class="px-2 py-1 rounded border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-inkMuted dark:text-bpMuted">GD&amp;T</span>
+            </div>
+            <button type="button" data-project="bosch"
+              class="open-modal-btn pt-4 border-t border-paperBorder dark:border-bpBorder flex items-center justify-between w-full font-mono text-xs font-semibold uppercase tracking-wider text-cobalt dark:text-bpCyan hover:opacity-75 transition-opacity">
+              <span>SEE PROJECT DETAILS</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ==================== EXPERIENCE & LEADERSHIP ==================== -->
+    <section id="experience" class="py-14 sm:py-16 border-b border-paperBorder dark:border-bpBorder">
+      <div class="flex items-center gap-3 mb-10 reveal">
+        <span class="font-mono text-xs font-semibold text-amberDraft dark:text-bpAmber">SEC B-B</span>
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink dark:text-bpText font-bold whitespace-nowrap">
+          Experience &amp; Leadership
+        </h2>
+        <div class="h-px bg-paperBorder dark:bg-bpBorder flex-1"></div>
+      </div>
+
+      <div class="space-y-8">
+        <!-- Robert Bosch Internship -->
+        <div class="reveal rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded border border-cobalt/40 dark:border-bpCyan/40 bg-cobalt/10 dark:bg-bpCyan/10 font-mono text-[10px] uppercase tracking-wider text-cobalt dark:text-bpCyan font-semibold">
+              INTERNSHIP
+            </span>
+            <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">
+              Aug 2026 &ndash; Present &bull; Zapopan, Jalisco
+            </span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-bold text-ink dark:text-bpText">Supplier Quality Intern</h3>
+          <p class="font-mono text-xs uppercase tracking-wider text-amberDraft dark:text-bpAmber mt-0.5 mb-5 font-semibold">
+            Robert Bosch
+          </p>
+
+          <ul class="space-y-3 font-serif text-[16px] text-inkMuted dark:text-bpMuted leading-relaxed mb-6">
+            <li class="flex gap-3">
+              <span class="text-cobalt dark:text-bpCyan font-mono mt-0.5">&mdash;</span>
+              <span>Developed an <strong class="text-ink dark:text-bpText font-medium">AI agent</strong> that cross-analyzes supplier PPAP packages (PFMEA, Control Plan, ICL, MSA, SPC) and generates workshop-ready Excel outputs that flag potential <strong class="text-ink dark:text-bpText font-medium">cost-of-quality optimizations</strong> without compromising quality. Piloted on one customer platform; findings are under feasibility review with Purchasing, Quality, Engineering and suppliers.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-cobalt dark:text-bpCyan font-mono mt-0.5">&mdash;</span>
+              <span>Built a reusable <strong class="text-ink dark:text-bpText font-medium">Power BI template</strong>, fed by structured Excel OPLs, to track the quality documentation, stage and ownership of assembly line relocations across the Americas, with daily owner-level and overall progress views.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-cobalt dark:text-bpCyan font-mono mt-0.5">&mdash;</span>
+              <span>Evaluated supplier manufacturing capabilities and followed up on quality documentation per <strong class="text-ink dark:text-bpText font-medium">AIAG and VDA</strong>, using Automotive Core Tools and GD&amp;T drawings.</span>
+            </li>
+          </ul>
+
+          <div class="pt-4 border-t border-paperBorder dark:border-bpBorder flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">AI Agents (PPAP)</span>
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">Power BI</span>
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">AIAG / VDA</span>
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">PFMEA &bull; Control Plan</span>
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">SPC / MSA</span>
+            <span class="px-2.5 py-1 rounded bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder font-mono text-[10px] uppercase text-ink dark:text-bpText">GD&amp;T (ASME Y14.5)</span>
+          </div>
+        </div>
+
+        <!-- MadRams Baja SAE Leadership -->
+        <div class="reveal rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/85 dark:bg-bpCard/85 backdrop-blur-sm p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded border border-amberDraft/40 dark:border-bpAmber/40 bg-amberDraft/10 dark:bg-bpAmber/10 font-mono text-[10px] uppercase tracking-wider text-amberDraft dark:text-bpAmber font-semibold">
+              LEADERSHIP
+            </span>
+            <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">
+              Sep 2024 &ndash; Present &bull; Guadalajara, Jalisco
+            </span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-bold text-ink dark:text-bpText">Suspension Team Lead</h3>
+          <p class="font-mono text-xs uppercase tracking-wider text-cobalt dark:text-bpCyan mt-0.5 mb-5 font-semibold">
+            MadRams Baja SAE
+          </p>
+
+          <ul class="space-y-3 font-serif text-[16px] text-inkMuted dark:text-bpMuted leading-relaxed">
+            <li class="flex gap-3">
+              <span class="text-cobalt dark:text-bpCyan font-mono mt-0.5">&mdash;</span>
+              <span>Lead an <strong class="text-ink dark:text-bpText font-medium">8+ member engineering sub-team</strong> from suspension kinematics and worst-case FEA through CNC machining, welding fixtures, and competition validation.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-cobalt dark:text-bpCyan font-mono mt-0.5">&mdash;</span>
+              <span>Building an <strong class="text-ink dark:text-bpText font-medium">experimental DAQ pipeline</strong> (ride-height telemetry + Python) to feed empirical track loads back into FEM optimization.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SKILLS & TOOLS ==================== -->
+    <section id="skills" class="py-14 sm:py-16 border-b border-paperBorder dark:border-bpBorder">
+      <div class="flex items-center gap-3 mb-10 reveal">
+        <span class="font-mono text-xs font-semibold text-amberDraft dark:text-bpAmber">SEC C-C</span>
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink dark:text-bpText font-bold whitespace-nowrap">
+          Skills &amp; Tools
+        </h2>
+        <div class="h-px bg-paperBorder dark:bg-bpBorder flex-1"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 reveal">
+        <!-- Group 1 -->
+        <div class="p-6 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-cobalt dark:text-bpCyan font-bold mb-4">
+            01 // CAD &amp; Mechanical Design
+          </h3>
+          <div class="divide-y divide-paperBorder dark:divide-bpBorder">
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">SolidWorks (CSWP)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Parametric assemblies, weldments, surfacing, and production drawings.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">CATIA / 3DEXPERIENCE (Associate)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Automotive mechanical design and structural assembly packaging.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">GD&amp;T (ASME Y14.5-2018)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Tolerance-driven dimensioning, datum schemes, and supplier drawing review.</p>
+            </div>
+            <div class="pt-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">DFM / DFA &amp; Packaging</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Modular 3D-printed hardware, clearance envelopes, and fixture strategy.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2 -->
+        <div class="p-6 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-cobalt dark:text-bpCyan font-bold mb-4">
+            02 // CAE &amp; Simulation
+          </h3>
+          <div class="divide-y divide-paperBorder dark:divide-bpBorder">
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">ANSYS Fluent (CFD)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">External aerodynamics, k-&omega; SST, wake BOI meshing, and load-cell sizing.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">SIMULIA / Abaqus</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Modal frequency extraction and stiffness-driven structural reinforcement.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">SolidWorks Simulation (CSWA-S)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Worst-case static FEA, von Mises stress, and FoS trade-off studies.</p>
+            </div>
+            <div class="pt-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">SolidWorks Motion &amp; Kinematics</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Parametric bump-steer optimization and linkage dynamic reaction loads.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3 -->
+        <div class="p-6 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-cobalt dark:text-bpCyan font-bold mb-4">
+            03 // Manufacturing &amp; Prototyping
+          </h3>
+          <div class="divide-y divide-paperBorder dark:divide-bpBorder">
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">CNC Machining &amp; Bench Lathe</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Hands-on turning and milling of suspension bushings and brackets.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">Welding Fixtures (Steel &amp; MDF)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Laser-cut hard-point tooling reducing weld distortion below 0.5 mm.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">3D Printing &amp; Finishing</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Large-format modular PLA assembly (~13 kg) with automotive paint finish.</p>
+            </div>
+            <div class="pt-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">Experimental DAQ &amp; Testing</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Arduino/HX711 load-cell calibration, wind tunnel runs, and ride-height sensors.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 4 -->
+        <div class="p-6 rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/75 dark:bg-bpCard/75 backdrop-blur-sm">
+          <h3 class="font-mono text-xs uppercase tracking-widest text-cobalt dark:text-bpCyan font-bold mb-4">
+            04 // Automation &amp; Automotive Quality
+          </h3>
+          <div class="divide-y divide-paperBorder dark:divide-bpBorder">
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">Python (Pandas, NumPy, Matplotlib)</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Automated FEA post-processing pipelines and empirical DAQ telemetry.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">MATLAB</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Analytical linkage kinematics, steering geometry, and actuator force curves.</p>
+            </div>
+            <div class="py-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">AI Agents (PPAP) &amp; Power BI</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">Cross-analyzing supplier PPAP packages and Americas relocation dashboards.</p>
+            </div>
+            <div class="pt-2.5">
+              <p class="font-sans font-semibold text-ink dark:text-bpText">AIAG / VDA Core Tools &amp; 8D</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted">APQP, PPAP, PFMEA, Control Plan, SPC, MSA, and IATF 16949 compliance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CREDENTIALS, RECOGNITION & DRAWING TITLE-BLOCK FOOTER ==================== -->
+    <section id="contact" class="py-14 sm:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-14 reveal">
+        <!-- Certifications -->
+        <div>
+          <h2 class="font-mono text-xs uppercase tracking-widest text-amberDraft dark:text-bpAmber font-bold mb-5">
+            Certifications &amp; Training
+          </h2>
+          <ul class="space-y-3 font-serif text-[15.5px] text-ink dark:text-bpText">
+            <li class="flex justify-between gap-4 border-b border-paperBorder dark:border-bpBorder pb-2">
+              <span>SOLIDWORKS Certified Professional (CSWP)</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">Dassault</span>
+            </li>
+            <li class="flex justify-between gap-4 border-b border-paperBorder dark:border-bpBorder pb-2">
+              <span>SOLIDWORKS Certified Associate &mdash; Simulation (CSWA-S)</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">Dassault</span>
+            </li>
+            <li class="flex justify-between gap-4 border-b border-paperBorder dark:border-bpBorder pb-2">
+              <span>3DEXPERIENCE Mechanical Designer (Associate)</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">CATIA</span>
+            </li>
+            <li class="flex justify-between gap-4 border-b border-paperBorder dark:border-bpBorder pb-2">
+              <span>Cambridge English &mdash; C1 Level (FCE)</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">C1</span>
+            </li>
+            <li class="flex justify-between gap-4 border-b border-paperBorder dark:border-bpBorder pb-2">
+              <span>Automotive Core Tools &amp; IATF 16949</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">AIAG/VDA</span>
+            </li>
+            <li class="flex justify-between gap-4 pb-1">
+              <span>GD&amp;T &mdash; ASME Y14.5-2018</span>
+              <span class="font-mono text-xs text-inkMuted dark:text-bpMuted">ASME</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Recognition -->
+        <div>
+          <h2 class="font-mono text-xs uppercase tracking-widest text-amberDraft dark:text-bpAmber font-bold mb-5">
+            Academic &amp; Engineering Recognition
+          </h2>
+          <div class="space-y-5">
+            <div class="border-l-2 border-cobalt dark:border-bpCyan pl-4">
+              <h3 class="font-semibold text-ink dark:text-bpText">1st Place &mdash; Physical Prototype (Expo Ingenierías)</h3>
+              <p class="font-mono text-[11px] text-inkMuted dark:text-bpMuted mt-0.5">Tecnológico de Monterrey &bull; Dec 2026</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-1">
+                Awarded for the sponsor-funded JAPI Interactive Wind Tunnel permanent museum exhibit.
+              </p>
+            </div>
+            <div class="border-l-2 border-paperBorder dark:border-bpBorder pl-4">
+              <h3 class="font-semibold text-ink dark:text-bpText">Academic Excellence &mdash; Mechanical Engineering Cohort</h3>
+              <p class="font-mono text-[11px] text-inkMuted dark:text-bpMuted mt-0.5">Tecnológico de Monterrey (ITESM) &bull; 94.55/100 GPA</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-1">
+                Recognized for achieving the highest academic average in the Mechanical Engineering cohort.
+              </p>
+            </div>
+            <div class="border-l-2 border-paperBorder dark:border-bpBorder pl-4">
+              <h3 class="font-semibold text-ink dark:text-bpText">Outstanding Participation &mdash; Bosch Engineering Project</h3>
+              <p class="font-mono text-[11px] text-inkMuted dark:text-bpMuted mt-0.5">Robert Bosch &times; ITESM &bull; 2026</p>
+              <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-1">
+                ATV Electric Power Steering integration presented to Bosch regional managers.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Engineering Drawing Title-Block Footer -->
+      <footer class="reveal rounded-xl border-2 border-ink/25 dark:border-bpCyan/35 bg-paperCard/90 dark:bg-bpCard/90 backdrop-blur-sm overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-paperBorder dark:divide-bpBorder">
+          <!-- Title Block Main Info -->
+          <div class="lg:col-span-7 p-6">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-amberDraft dark:text-bpAmber mb-1">
+              DRAWING TITLE // PORTFOLIO CONTACT
+            </p>
+            <h3 class="text-xl sm:text-2xl font-bold text-ink dark:text-bpText mb-2">
+              Galo Aréchiga Gutiérrez &mdash; Mechanical &amp; Vehicle Engineering
+            </h3>
+            <p class="font-mono text-xs text-inkMuted dark:text-bpMuted mb-4">
+              galo.arechiga@gmail.com &bull; +52 33 3905 4295 &bull; Guadalajara, Jalisco, MX
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="copyEmailBtn" type="button"
+                class="px-4 py-2 rounded-md bg-cobalt dark:bg-bpCyan text-white dark:text-bpBg font-mono text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity">
+                Copy Email
+              </button>
+              <a href="https://linkedin.com/in/galo" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-md border border-paperBorder dark:border-bpBorder font-mono text-xs uppercase tracking-wider text-ink dark:text-bpText hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                LinkedIn &nearr;
+              </a>
+              <a href="https://github.com/PandiLog" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-md border border-paperBorder dark:border-bpBorder font-mono text-xs uppercase tracking-wider text-ink dark:text-bpText hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+                GitHub &nearr;
+              </a>
+            </div>
+          </div>
+
+          <!-- Title Block Metadata Grid -->
+          <div class="lg:col-span-5 grid grid-cols-2 divide-x divide-y divide-paperBorder dark:divide-bpBorder font-mono text-[11px]">
+            <div class="p-4">
+              <span class="block text-[9px] uppercase text-inkMuted dark:text-bpMuted">DWG NO.</span>
+              <span class="font-semibold text-ink dark:text-bpText">PANDILOG-001</span>
+            </div>
+            <div class="p-4">
+              <span class="block text-[9px] uppercase text-inkMuted dark:text-bpMuted">REVISION</span>
+              <span class="font-semibold text-amberDraft dark:text-bpAmber">REV 2.0 &bull; 2026</span>
+            </div>
+            <div class="p-4">
+              <span class="block text-[9px] uppercase text-inkMuted dark:text-bpMuted">SCALE / UNITS</span>
+              <span class="font-semibold text-ink dark:text-bpText">SCALE 1:1 [mm]</span>
+            </div>
+            <div class="p-4">
+              <span class="block text-[9px] uppercase text-inkMuted dark:text-bpMuted">PROJECTION</span>
+              <span class="font-semibold text-cobalt dark:text-bpCyan">3RD ANGLE</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ==================== PROJECT DETAIL MODAL ==================== -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-paperBorder dark:border-bpBorder bg-paperCard dark:bg-bpCard shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-paperBorder dark:border-bpBorder flex items-start justify-between gap-4">
+        <div>
+          <p id="modalCategory" class="font-mono text-[11px] uppercase tracking-wider text-amberDraft dark:text-bpAmber font-semibold"></p>
+          <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-ink dark:text-bpText mt-0.5"></h3>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close Project Details"
+          class="px-3 py-1.5 rounded-lg border border-paperBorder dark:border-bpBorder font-mono text-xs text-inkMuted dark:text-bpMuted hover:text-ink dark:hover:text-bpText hover:border-cobalt dark:hover:border-bpCyan transition-colors">
+          ESC &times;
+        </button>
+      </div>
+
+      <!-- 3 Interactive Tabs -->
+      <div class="px-6 pt-3 border-b border-paperBorder dark:border-bpBorder flex gap-4 overflow-x-auto bg-paper/60 dark:bg-bpBg/60">
+        <button type="button" data-tab="problem" class="modal-tab pb-2.5 px-1 font-mono text-xs uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors">
+          01. Problem &amp; Scope
+        </button>
+        <button type="button" data-tab="cae" class="modal-tab pb-2.5 px-1 font-mono text-xs uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors">
+          02. CAE &amp; Analysis
+        </button>
+        <button type="button" data-tab="hardware" class="modal-tab pb-2.5 px-1 font-mono text-xs uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors">
+          03. Hardware &amp; Validation
+        </button>
+      </div>
+
+      <div id="modalBody" class="p-6 overflow-y-auto modal-scroll flex-1 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX MODAL (IMAGE + VIDEO + VECTOR PDF SUPPORT) ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl rounded-xl border border-bpBorder bg-bpCard p-5 sm:p-6 text-bpText shadow-2xl">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <span id="lightboxPath" class="font-mono text-xs text-bpCyan truncate"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="lightboxDirectLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden font-mono text-xs px-3 py-1 rounded bg-bpCyan text-bpBg font-semibold hover:opacity-90">
+            OPEN VECTOR PDF &nearr;
+          </a>
+          <button id="closeLightboxBtn" type="button" class="font-mono text-xs px-3 py-1 rounded border border-bpBorder hover:border-bpCyan">
+            CLOSE &times;
+          </button>
+        </div>
+      </div>
+      <div id="lightboxStage" class="relative aspect-video rounded-lg engineering-grid border border-bpBorder overflow-hidden flex items-center justify-center"></div>
+      <div class="mt-4">
+        <p id="lightboxTitle" class="font-sans text-base font-bold text-bpText"></p>
+        <p id="lightboxCaption" class="font-serif text-sm text-bpMuted mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2.5 rounded-lg bg-cobalt dark:bg-bpCyan text-white dark:text-bpBg font-mono text-xs font-semibold shadow-lg">
+    Email copied: galo.arechiga@gmail.com
+  </div>
+
+  <!-- ==================== SCRIPTS: UI + THREE.JS CAD VIEWERS ==================== -->
+  <script>
+    // ---------- 1. THEME TOGGLE (DARK BLUEPRINT DEFAULT / LIGHT DRAFTING SHEET) ----------
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const themeDot = document.getElementById('themeDot');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        themeLabel.textContent = 'DRAFTING';
+        themeDot.className = 'w-2 h-2 rounded-full bg-bpCyan inline-block';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeLabel.textContent = 'BLUEPRINT';
+        themeDot.className = 'w-2 h-2 rounded-full bg-cobalt inline-block';
+      }
+    }
+
+    // Default to Dark Blueprint unless user explicitly saved light
+    const savedTheme = localStorage.getItem('galo-bp-theme');
+    applyTheme(savedTheme !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      const willBeDark = !htmlEl.classList.contains('dark');
+      applyTheme(willBeDark);
+      localStorage.setItem('galo-bp-theme', willBeDark ? 'dark' : 'light');
+    });
+
+    // ---------- 2. MOBILE MENU ----------
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // ---------- 3. SCROLL REVEAL & ANIMATED COUNTERS ----------
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseFloat(el.dataset.target);
+          const prefix = el.dataset.prefix || '';
+          const suffix = el.dataset.suffix || '';
+          const decimals = parseInt(el.dataset.decimals || '0', 10);
+          const duration = 900;
+          const startTime = performance.now();
+
+          function tick(now) {
+            const p = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = `${prefix}${(target * eased).toFixed(decimals)}${suffix}`;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+          counterObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.counter').forEach((el) => counterObserver.observe(el));
+
+    // ---------- 4. COPY EMAIL (iFrame-safe) ----------
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const toast = document.getElementById('toast');
+    copyEmailBtn.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.value = 'galo.arechiga@gmail.com';
+      document.body.appendChild(inp);
+      inp.select();
+      try {
+        document.execCommand('copy');
+        toast.classList.remove('translate-y-16', 'opacity-0');
+        setTimeout(() => toast.classList.add('translate-y-16', 'opacity-0'), 2400);
+      } catch (e) {}
+      document.body.removeChild(inp);
+    });
+
+    // ---------- 5. PROJECT DETAIL MODAL & LIGHTBOX DATA ----------
+    const projectsData = {
+      japi: {
+        category: '01 • PRODUCT DESIGN • CFD • DFM/A • SPONSORSHIPS',
+        title: 'JAPI Interactive Wind Tunnel — Exhibition Hardware',
+        tabs: {
+          problem: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              JAPI (Jalisco's state children's museum, <strong class="text-ink dark:text-bpText">300k+ visitors</strong>) needed a permanent, child-safe wind tunnel to teach aerodynamics&mdash;with zero initial hardware budget and a ~110&times; Reynolds gap versus highway speeds.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">Safety &amp; Envelope</p>
+                <p class="font-serif text-sm mt-1">1.60 m length, 300&times;300 mm test section, 4:1 contraction, ISO 13857 fan guards.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">Sponsorships</p>
+                <p class="font-serif text-sm mt-1">Pitched private industry, securing <strong>Esgari</strong> &amp; <strong>Wise Block</strong> to fund 100% of hardware.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">Award</p>
+                <p class="font-serif text-sm mt-1">1st Place Physical Prototype at Expo Ingenierías (Tec de Monterrey GDL, Dec 2026).</p>
+              </div>
+            </div>
+          `,
+          cae: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Executed full-scale <strong class="text-ink dark:text-bpText">80 km/h ANSYS Fluent CFD</strong> (k-&omega; SST, moving ground, flattened tire patches, half-symmetry, &lt;1M elements) to size the load cells and anchor the exhibit's summary cards.
+            </p>
+            <div class="overflow-x-auto rounded-lg border border-paperBorder dark:border-bpBorder">
+              <table class="w-full text-left font-mono text-xs">
+                <thead class="bg-paper dark:bg-bpBg text-inkMuted dark:text-bpMuted uppercase">
+                  <tr>
+                    <th class="p-3">Vehicle (80 km/h)</th>
+                    <th class="p-3">C<sub>D</sub></th>
+                    <th class="p-3">C<sub>L</sub></th>
+                    <th class="p-3">Continuity</th>
+                    <th class="p-3">Live Tunnel (20 km/h)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-paperBorder dark:divide-bpBorder">
+                  <tr>
+                    <td class="p-3 font-semibold text-ink dark:text-bpText">Isuzu ELF 300</td>
+                    <td class="p-3 text-cobalt dark:text-bpCyan">0.66 &plusmn; 0.047</td>
+                    <td class="p-3">-0.034 &plusmn; 0.028</td>
+                    <td class="p-3">0.00011%</td>
+                    <td class="p-3 font-semibold">7.0 gf drag (9/10)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-ink dark:text-bpText">Formula 1</td>
+                    <td class="p-3 text-cobalt dark:text-bpCyan">0.595 &plusmn; 0.004</td>
+                    <td class="p-3 font-semibold text-emerald-500">-0.613 &plusmn; 0.013</td>
+                    <td class="p-3">0.000065%</td>
+                    <td class="p-3 font-semibold text-emerald-500">-0.7 gf downforce (9/10)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-ink dark:text-bpText">Sedan (Reference)</td>
+                    <td class="p-3 text-cobalt dark:text-bpCyan">0.310 &plusmn; 0.001</td>
+                    <td class="p-3">+0.302 &plusmn; 0.003</td>
+                    <td class="p-3">0.0005%</td>
+                    <td class="p-3 font-semibold">1.7 gf drag (2/10)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          hardware: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Built as a 1.60 m modular 3D-printed PLA suction tunnel (~13 kg) with automotive paint finish, 6 mm acrylic windows, and a pull-out electronics/balance drawer (Arduino Mega + dual 1 kg load cells + HX711). Live runs (~20 km/h, &plusmn;0.05 gf) confirmed CFD rankings and translated telemetry into a 1&ndash;10 museum gauge and collectible trade-off cards.
+            </p>
+          `,
+        },
+        gallery: {
+          problem: [
+            { type: 'image', path: 'assets/images/FotoDelEquipoConLosProfesoresDeLaMateriaPosterioraExpoIngenieria_ConDiploma.jpeg', title: '1st Place — Expo Ingenierías', caption: 'Finished tunnel on display with professors, team, and 1st Place Physical Prototype diploma.' },
+            { type: 'image', path: 'assets/images/TunelCompletamenteEnsambladoPrevioPresentacionFinal.jpeg', title: 'Finished 1.60 m Tunnel', caption: 'Automotive-painted modular PLA body, 6 mm acrylic windows, and child-height console.' },
+            { type: 'image', path: 'assets/images/FotoDelEquipoConelTunelDespuesDeLapresentacionFinal.jpeg', title: 'Final Presentation', caption: 'Full team with the sponsor-funded JAPI exhibit at Tec de Monterrey GDL.' },
+            { type: 'image', path: 'assets/images/WhatsApp Image.jpeg', title: 'Expo Ingenierías Recognition & Exhibit', caption: 'Award recognition and live demonstration booth at Expo Ingenierías.' },
+          ],
+          cae: [
+            { type: 'image', path: 'assets/images/CFD_Camion_Ref.png', title: 'Isuzu ELF 300 Full-Scale Streamlines', caption: '961k elements, Cd = 0.66, 99.7% pressure drag driven by the sharp rear wake.' },
+            { type: 'image', path: 'assets/images/CFD_Formula1Ref.png', title: 'Formula 1 Full-Scale Streamlines', caption: 'Inverted-airfoil downforce validation (Cl = -0.613, |Cl|/|Cd| ≈ 1.03, rear upwash).' },
+          ],
+          hardware: [
+            { type: 'video', path: 'assets/videos/TunelDeVientoFormulaConHumo.mp4', title: 'F1 Smoke Visualization & Live Telemetry', caption: 'Dark-room fog test over the Wise Block F1 model panning to live gram-force telemetry.' },
+            { type: 'video', path: 'assets/videos/TunelDeVientoSedanConHumo.mp4', title: 'Sedan Smoke Flow Visualization', caption: 'Attached flow visualization over the 1:28 JAPI sedan model.' },
+            { type: 'video', path: 'assets/videos/PantallaPrevioAEnsambleFinal.mp4', title: 'Live 1–10 Gauge & Museum UI Boot', caption: 'Sponsor splash screen, team credits, and live 1–10 Drag/Lift/Cargo gauge.' },
+            { type: 'image', path: 'assets/images/FotoDelCajonDeLaElectronicaSiendoCalibrado.png', title: 'Pull-Out Balance & Arduino Drawer', caption: 'Dual 1 kg load cells, HX711 amplifiers, and Arduino Mega calibrated with dead weights.' },
+          ],
+        },
+      },
+      johndeere: {
+        category: '02 • MECHANISM DESIGN • MATLAB • FEA • GD&T',
+        title: 'John Deere 9RX Hood-Opening Mechanism (Design O80)',
+        tabs: {
+          problem: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Opening a <strong class="text-ink dark:text-bpText">45 kg heavy-duty tractor hood</strong> to ~65&deg; inside a tight <strong class="text-ink dark:text-bpText">410 &times; 80 mm</strong> under-hood envelope&mdash;while holding open without electrical power from <strong class="text-ink dark:text-bpText">0 &deg;C to 80 &deg;C</strong>&mdash;required balancing dual nitrogen gas springs against a 1500 N electric linear actuator. Both prototype (<code>assemproto.glb</code>) and full-scale (<code>ensamblefullscale.glb</code>) 3D assemblies are available in the Hero viewer.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">Kinematics (1-DOF)</p>
+                <p class="font-serif text-sm mt-1">6-link over-center toggle locks hood at <strong>64.02&deg;</strong> (64.17&deg; dead center) with zero power.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">Thermal Dynamics</p>
+                <p class="font-serif text-sm mt-1">9&times;9 Newton-Euler MATLAB model across 0, 20, 80 &deg;C: <strong>992 N push / 859 N pull</strong>.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder">
+                <p class="font-mono text-[10px] uppercase text-amberDraft dark:text-bpAmber">My Ownership</p>
+                <p class="font-serif text-sm mt-1">Hood Plate (O4-D-S) FEA optimization (FoS 2.83) &amp; ASME Y14.5 GD&amp;T drawings.</p>
+              </div>
+            </div>
+          `,
+          cae: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Owned structural validation of the <strong class="text-ink dark:text-bpText">Hood Plate (O4-D-S)</strong> in AISI 1020 steel (S<sub>y</sub> = 351.6 MPa) under worst-case closed 80 &deg;C loads (<strong class="text-ink dark:text-bpText">9,600 N</strong> total gas-spring + <strong class="text-ink dark:text-bpText">1,024 N</strong> coupler). Resolved an initial <code>FoS &lt; 2</code> failure by adding a lower hinge reinforcement plate and re-angling the piston brackets, achieving strict mesh convergence (<strong class="text-emerald-500">0.08% stress delta</strong> at 147k nodes): <strong class="text-cobalt dark:text-bpCyan">124.2 MPa</strong> max stress (<strong class="text-emerald-500">FoS = 2.83</strong>) and <strong class="text-cobalt dark:text-bpCyan">0.080 mm</strong> max deflection. Click any vector blueprint below to inspect full ASME Y14.5-2018 GD&amp;T callouts.
+            </p>
+          `,
+          hardware: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Fabricated and tested the full-scale sheet-metal hood prototype. Resolved real workshop constraints: simplified double 90&deg; bends to single-bend brackets for press-brake clearance, welded reinforcement plates to stop hood-support buckling, and steel-sandwiched the MDF test base to carry full actuator reaction loads smoothly across the 64.02&deg; cycle.
+            </p>
+          `,
+        },
+        gallery: {
+          problem: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-01 205141.png', title: 'Isometric Prototype Assembly', caption: 'Full mechanism with 12 V actuator, dual Kaller X 320-080 gas springs, and 410×80 mm envelope.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-01 185135.png', title: 'Side Profile — 64.02° Over-Center', caption: 'Open 64.02° self-locking geometry verifying closed packaging and base-plate clearance.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-01 185246.png', title: 'Top View — Symmetric Packaging', caption: 'Symmetric z = ±75 mm gas spring layout and central actuator/coupler pin alignment.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-01 195720.png', title: 'Mechanism Kinematics & CAD Detail', caption: 'Linkage pivot geometry and motion clearance verification.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-01 195740.png', title: 'Mechanism Packaging Detail', caption: 'Actuator, clevis, and mounting bracket integration inside the under-hood zone.' },
+          ],
+          cae: [
+            { type: 'pdf', path: 'assets/images/5.1HoodMainPlate_rev_a.PDF', title: 'P/N 5.1 — Hood Main Plate (GD&T)', caption: 'AISI 1020 • 10× Ø10.0±0.2 • [⌖ | Ø0.3 | A | B | C] • Vector Blueprint.' },
+            { type: 'pdf', path: 'assets/images/5.2NitrogenPiston_rev_a.PDF', title: 'P/N 5.2 — Piston Connection (GD&T)', caption: 'AISI 1020 • Ø12.0±0.2 • [⌖ | Ø0.2 | A | B | C] • Parallelism & Angularity.' },
+            { type: 'pdf', path: 'assets/images/5.4MainHingeConection_rev_a.PDF', title: 'P/N 5.4 — Main Hinge Connection (GD&T)', caption: 'AISI 1020 • Ø10.0±0.2 • [⌖ | Ø0.1 | A | B | C] • Perpendicularity & Datum Controls.' },
+          ],
+          hardware: [
+            { type: 'image', path: 'assets/images/VistaSuperiorPrototipoArmadoFull.jpeg', title: 'Assembled Full-Scale 9RX Prototype', caption: 'Top view of the fabricated steel mechanism, actuator, and dual nitrogen gas springs.' },
+            { type: 'video', path: 'assets/videos/FuncionamientoInternoFullAbiertoaFullCerradoPrototipoReal.mp4', title: 'Internal Mechanism — Open to Closed', caption: 'Close-up bench test showing actuator and 4-bar linkage folding into the 80 mm envelope.' },
+            { type: 'video', path: 'assets/videos/FuncionamientoDeTotalmenteCerradoATotalAbiertoPrototipo.mp4', title: 'Full Cycle — Closed to 64.02° Open', caption: 'Complete powered opening stroke into the self-locking over-center position.' },
+            { type: 'video', path: 'assets/videos/Video360PrototipoAbiertoFull.mp4', title: '360° Walkaround — Full Hood Prototype', caption: 'Full sheet-metal 45 kg-class hood held open without electrical power.' },
+            { type: 'video', path: 'assets/videos/FotoLateralPrototipoArmadoFullPrimeraVez.mp4', title: 'Side View — Initial Assembly Test', caption: 'First full-scale lateral clearance and actuation verification.' },
+            { type: 'video', path: 'assets/videos/FinalRealAssemblyVideo.mp4', title: 'Final Real Assembly Verification', caption: 'Final painted hardware assembly and mechanical validation.' },
+          ],
+        },
+      },
+      baja: {
+        category: '03 • VEHICLE DYNAMICS • FEA • PYTHON • MANUFACTURING',
+        title: 'Baja SAE — Suspension Optimization, Python FEA & Steel Tooling',
+        tabs: {
+          problem: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Heavy chromoly A-arms penalized unsprung mass, manual FEA post-processing slowed iteration, and legacy MDF welding fixtures warped after two builds (&gt;3.0 mm dimensional drift).
+            </p>
+          `,
+          cae: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Defined worst-case landing and lateral impact load cases and built a <strong class="text-ink dark:text-bpText">Python (Pandas, NumPy, Matplotlib)</strong> pipeline to automate stress, FoS, mass, and stiffness comparisons: <strong class="text-emerald-500">-65.6% Front Upper A-Arm mass</strong> (FoS 2.57) and <strong class="text-cobalt dark:text-bpCyan">+14.7% Rear Lower stiffness</strong> (+8.0% FoS).
+            </p>
+          `,
+          hardware: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Fabricated reusable laser-cut steel welding fixtures indexed to a welding table, increasing tooling lifespan from &le;2 to <strong class="text-emerald-500">15+ cycles (+650%)</strong>, cutting dimensional drift from &gt;3.0 mm to <strong class="text-cobalt dark:text-bpCyan">&lt;0.5 mm</strong>, and reducing assembly time by ~50%.
+            </p>
+          `,
+        },
+        gallery: {
+          problem: [
+            { type: 'image', path: 'assets/images/FotoMiaEnBajaSaeCarro.jpeg', title: 'MadRams Baja SAE #03 Vehicle', caption: 'Testing front double-wishbone suspension geometry on off-road terrain.' },
+            { type: 'image', path: 'assets/images/FotoMia.JPG', title: 'Baja SAE Competition Podium', caption: 'Team recognition following endurance and dynamic events.' },
+          ],
+          cae: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-13 104620.png', title: 'Suspension FEA & Optimization Study', caption: 'Worst-case structural load cases and von Mises stress evaluation on A-Arms.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-13 104709.png', title: 'Python FEA Post-Processing & Curves', caption: 'Automated Pandas decision matrix & Matplotlib deformation comparison.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-13 104757.png', title: 'A-Arm Structural Trade-Off Analysis', caption: 'Mass, stiffness, and FoS trade-offs across material and geometry iterations.' },
+          ],
+          hardware: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-13 104845.png', title: 'Reusable Steel Fixture CAD & Setup', caption: 'Laser-cut steel locating tabs indexed to a perforated welding table.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-12-13 104915.png', title: 'Welding Fixture & Manufacturing Validation', caption: '6061-T6 aluminum tubes clamped in steel tooling (<0.5 mm drift, 15+ cycles).' },
+          ],
+        },
+      },
+      bosch: {
+        category: '04 • SYSTEM PACKAGING • KINEMATICS • MODAL FEA',
+        title: 'ATV Electric Power Steering (EPS) Integration — Robert Bosch',
+        tabs: {
+          problem: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Integrating a <strong class="text-ink dark:text-bpText">10.5 kN Bosch EPS rack</strong> into a tight ATV tubular chassis risked severe bump steer and low-frequency structural resonance in the steering mounts.
+            </p>
+          `,
+          cae: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Led parametric kinematic studies in <strong class="text-ink dark:text-bpText">SolidWorks Motion &amp; MATLAB</strong>, validated brackets under 10.5 kN static FEA, and ran <strong class="text-ink dark:text-bpText">SIMULIA/Abaqus modal analysis</strong>&mdash;adding lateral gussets that shifted the 1st natural frequency from <strong class="text-amberDraft dark:text-bpAmber">116.3 Hz</strong> to <strong class="text-emerald-500">121.4 Hz</strong>.
+            </p>
+          `,
+          hardware: `
+            <p class="font-serif text-base leading-relaxed text-inkMuted dark:text-bpMuted">
+              Built the welded prototype via sacrificial laser-cut MDF hard-point fixtures and presented technical validation to Bosch regional managers, earning an <strong class="text-ink dark:text-bpText">Outstanding Participation</strong> recognition.
+            </p>
+          `,
+        },
+        gallery: {
+          problem: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-03-26 195235.png', title: 'EPS Packaging & Steering Architecture', caption: 'Chassis envelope integration, BOM, and clearance verification.' },
+          ],
+          cae: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-03-26 195308.png', title: 'Steering Kinematics & Dynamic Toe', caption: 'Parametric bump-steer optimization in SolidWorks Motion & MATLAB.' },
+            { type: 'image', path: 'assets/images/Screenshot 2026-03-26 195353.png', title: '10.5 kN Static FEA & Abaqus Modal', caption: 'Static stress validation and 1st mode shift from 116.3 Hz to 121.4 Hz.' },
+          ],
+          hardware: [
+            { type: 'image', path: 'assets/images/Screenshot 2026-03-26 195235.png', title: 'Prototype Integration Overview', caption: 'Validated EPS mounting architecture ready for sacrificial MDF fixture fabrication.' },
+          ],
+        },
+      },
+    };
+
+    const projectModal = document.getElementById('projectModal');
+    const modalCategory = document.getElementById('modalCategory');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalTabs = document.querySelectorAll('.modal-tab');
+
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxPath = document.getElementById('lightboxPath');
+    const lightboxDirectLink = document.getElementById('lightboxDirectLink');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+
+    let activeProjectKey = null;
+    let activeTabKey = 'problem';
+
+    window.openMediaLightbox = function (path, title, caption, type = 'image') {
+      lightboxPath.textContent = path;
+      lightboxTitle.textContent = title;
+      lightboxCaption.textContent = caption;
+
+      if (type === 'pdf') {
+        lightboxDirectLink.href = path;
+        lightboxDirectLink.classList.remove('hidden');
+        lightboxStage.innerHTML = `
+          <iframe src="${path}#view=FitH" title="${title}" class="w-full h-full bg-white"></iframe>
+        `;
+      } else {
+        lightboxDirectLink.classList.add('hidden');
+        if (type === 'video') {
+          lightboxStage.innerHTML = `
+            <video src="${path}" controls autoplay loop muted playsinline class="w-full h-full object-contain bg-black"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"></video>
+            <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-6 text-center">
+              <span class="font-mono text-xs px-3 py-1 rounded bg-bpCyan/15 text-bpCyan border border-bpCyan/30 mb-3">VIDEO // READY FOR GITHUB PAGES</span>
+              <p class="font-mono text-xs text-bpText break-all mb-2">${path}</p>
+              <p class="font-serif text-sm text-bpMuted max-w-md">${caption}</p>
+            </div>
+          `;
+        } else {
+          lightboxStage.innerHTML = `
+            <img src="${path}" alt="${title}" class="w-full h-full object-contain bg-black/40"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-6 text-center">
+              <span class="font-mono text-xs px-3 py-1 rounded bg-bpCyan/15 text-bpCyan border border-bpCyan/30 mb-3">IMAGE // READY FOR GITHUB PAGES</span>
+              <p class="font-mono text-xs text-bpText break-all mb-2">${path}</p>
+              <p class="font-serif text-sm text-bpMuted max-w-md">${caption}</p>
+            </div>
+          `;
+        }
+      }
+
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+    };
+
+    function renderModal() {
+      const p = projectsData[activeProjectKey];
+      if (!p) return;
+      modalCategory.textContent = p.category;
+      modalTitle.textContent = p.title;
+
+      modalTabs.forEach((btn) => {
+        const isCur = btn.dataset.tab === activeTabKey;
+        btn.classList.toggle('border-cobalt', isCur);
+        btn.classList.toggle('dark:border-bpCyan', isCur);
+        btn.classList.toggle('text-cobalt', isCur);
+        btn.classList.toggle('dark:text-bpCyan', isCur);
+        btn.classList.toggle('border-transparent', !isCur);
+        btn.classList.toggle('text-inkMuted', !isCur);
+        btn.classList.toggle('dark:text-bpMuted', !isCur);
+      });
+
+      const items = p.gallery[activeTabKey] || [];
+      const galleryHtml = `
+        <div class="pt-4 border-t border-paperBorder dark:border-bpBorder">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-inkMuted dark:text-bpMuted mb-3">
+            Tab Media Gallery (${items.length} ${items.length === 1 ? 'Asset' : 'Assets'} &bull; Click to Zoom / Play / Inspect)
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${items.map((g, i) => `
+              <button type="button" data-gidx="${i}"
+                class="gallery-item group text-left rounded-lg bg-paper dark:bg-bpBg border border-paperBorder dark:border-bpBorder hover:border-cobalt dark:hover:border-bpCyan overflow-hidden transition-colors flex flex-col">
+                <div class="relative aspect-video w-full border-b border-paperBorder dark:border-bpBorder overflow-hidden bg-black/10">
+                  ${g.type === 'pdf' ? `
+                    <div class="absolute inset-0 engineering-grid flex flex-col items-center justify-center p-4 text-center">
+                      <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-cobalt/50 dark:border-bpCyan/50 bg-cobalt/10 dark:bg-bpCyan/10 text-cobalt dark:text-bpCyan mb-2">
+                        VECTOR GD&amp;T BLUEPRINT (.PDF)
+                      </span>
+                      <span class="font-mono text-[10px] text-ink dark:text-bpText font-semibold break-all line-clamp-2">${g.path.split('/').pop()}</span>
+                      <span class="font-mono text-[9px] text-amberDraft dark:text-bpAmber mt-1.5 uppercase tracking-wider">Click to Preview / Open &nearr;</span>
+                    </div>
+                  ` : g.type === 'video' ? `
+                    <video src="${g.path}" muted loop playsinline class="w-full h-full object-cover"
+                      onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"></video>
+                    <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-3 text-center">
+                      <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border border-amberDraft/50 dark:border-bpAmber/50 text-amberDraft dark:text-bpAmber mb-1">&#9654; MP4 VIDEO</span>
+                      <span class="font-mono text-[9px] text-inkMuted dark:text-bpMuted break-all line-clamp-2">${g.path.split('/').pop()}</span>
+                    </div>
+                    <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/75 font-mono text-[9px] text-bpAmber">&#9654; VIDEO</span>
+                  ` : `
+                    <img src="${g.path}" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                    <div class="hidden absolute inset-0 engineering-grid flex flex-col items-center justify-center p-3 text-center">
+                      <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border border-cobalt/40 dark:border-bpCyan/40 text-cobalt dark:text-bpCyan mb-1">IMG ASSET</span>
+                      <span class="font-mono text-[9px] text-inkMuted dark:text-bpMuted break-all line-clamp-2">${g.path.split('/').pop()}</span>
+                    </div>
+                  `}
+                </div>
+                <div class="p-3">
+                  <p class="font-sans text-xs font-semibold text-ink dark:text-bpText">${g.title}</p>
+                  <p class="font-serif text-xs text-inkMuted dark:text-bpMuted mt-0.5 line-clamp-2">${g.caption}</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      modalBody.innerHTML = p.tabs[activeTabKey] + galleryHtml;
+      modalBody.querySelectorAll('.gallery-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items[parseInt(btn.dataset.gidx, 10)];
+          window.openMediaLightbox(item.path, item.title, item.caption, item.type);
+        });
+      });
+    }
+
+    document.querySelectorAll('.open-modal-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeProjectKey = btn.dataset.project;
+        activeTabKey = 'problem';
+        renderModal();
+        projectModal.classList.remove('hidden');
+        projectModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    modalTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTabKey = btn.dataset.tab;
+        renderModal();
+      });
+    });
+
+    function closeModal() {
+      projectModal.classList.add('hidden');
+      projectModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    function closeLightbox() {
+      lightboxStage.innerHTML = ''; // Stop video playback on close
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    projectModal.addEventListener('click', (e) => { if (e.target === projectModal) closeModal(); });
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!lightboxModal.classList.contains('hidden')) closeLightbox();
+        else if (!projectModal.classList.contains('hidden')) closeModal();
+      }
+    });
+
+    // ---------- 6. THREE.JS TRANSPARENT 3D CAD VIEWERS ----------
+    const viewers = [];
+    let heroMotionPlaying = true;
+
+    const heroMotionBtn = document.getElementById('heroMotionToggle');
+    heroMotionBtn.addEventListener('click', () => {
+      heroMotionPlaying = !heroMotionPlaying;
+      heroMotionBtn.textContent = heroMotionPlaying ? 'PAUSE MOTION' : 'PLAY MOTION';
+    });
+
+    /**
+     * Reusable Transparent Three.js CAD Viewer
+     * Attempts to load a real .glb file via GLTFLoader; falls back seamlessly to a procedural 3D CAD assembly.
+     */
+    class CADViewer {
+      constructor(containerId, glbPath, buildProceduralFn, options = {}) {
+        this.container = document.getElementById(containerId);
+        if (!this.container || typeof THREE === 'undefined') return;
+
+        this.scene = new THREE.Scene();
+        const w = this.container.clientWidth || 320;
+        const h = this.container.clientHeight || 220;
+
+        this.camera = new THREE.PerspectiveCamera(options.fov || 38, w / h, 0.1, 100);
+        this.camera.position.set(...(options.camPos || [4.2, 3.0, 4.6]));
+
+        this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setSize(w, h);
+        this.renderer.setClearColor(0x000000, 0); // Fully transparent canvas
+        this.container.appendChild(this.renderer.domElement);
+
+        // Studio Engineering Lighting
+        const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.0);
+        this.scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        keyLight.position.set(6, 10, 7);
+        this.scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+        rimLight.position.set(-6, 4, -6);
+        this.scene.add(rimLight);
+
+        // OrbitControls
+        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+        this.controls.enableDamping = true;
+        this.controls.dampingFactor = 0.06;
+        this.controls.enablePan = false;
+        this.controls.enableZoom = options.enableZoom !== undefined ? options.enableZoom : false;
+        this.controls.autoRotate = options.autoRotate !== undefined ? options.autoRotate : true;
+        this.controls.autoRotateSpeed = options.autoRotateSpeed || 1.1;
+
+        this.root = new THREE.Group();
+        this.scene.add(this.root);
+        this.animateFn = null;
+        this.buildProceduralFn = buildProceduralFn;
+
+        this.loadModel(glbPath);
+
+        // Responsive ResizeObserver
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => this.resize());
+          ro.observe(this.container);
+        }
+        viewers.push(this);
+      }
+
+      loadModel(glbPath) {
+        while (this.root.children.length > 0) {
+          this.root.remove(this.root.children[0]);
+        }
+        this.animateFn = null;
+
+        if (glbPath && THREE.GLTFLoader && window.location.protocol !== 'file:') {
+          const loader = new THREE.GLTFLoader();
+          loader.load(
+            glbPath,
+            (gltf) => {
+              const model = gltf.scene;
+              const box = new THREE.Box3().setFromObject(model);
+              const size = box.getSize(new THREE.Vector3());
+              const center = box.getCenter(new THREE.Vector3());
+              const maxDim = Math.max(size.x, size.y, size.z) || 1;
+              const scale = 3.2 / maxDim;
+              model.scale.setScalar(scale);
+              model.position.sub(center.multiplyScalar(scale));
+              this.root.add(model);
+            },
+            undefined,
+            () => {
+              this.animateFn = this.buildProceduralFn(this.root);
+            }
+          );
+        } else {
+          this.animateFn = this.buildProceduralFn(this.root);
+        }
+      }
+
+      resize() {
+        if (!this.container) return;
+        const w = this.container.clientWidth;
+        const h = this.container.clientHeight;
+        if (w === 0 || h === 0) return;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+
+      update(t) {
+        if (this.animateFn) this.animateFn(t);
+        this.controls.update();
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // Shared Engineering Materials
+    function getMaterials() {
+      return {
+        steel: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.32 }),
+        darkSteel: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.45 }),
+        aluminum: new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.72, roughness: 0.25 }),
+        mdfBase: new THREE.MeshStandardMaterial({ color: 0xc8a97e, metalness: 0.05, roughness: 0.78 }),
+        cyanAccent: new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.4, roughness: 0.3 }),
+        amberAccent: new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.35, roughness: 0.35 }),
+        acrylic: new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.24, roughness: 0.1, metalness: 0.1 }),
+      };
+    }
+
+    // Procedural CAD 1: John Deere 9RX Hood-Opening 4-Bar Linkage + Linear Actuator
+    function buildHoodMechanism(root, isHero = false) {
+      const m = getMaterials();
+      const assembly = new THREE.Group();
+
+      // Base Plate (Laser-cut mounting plate)
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 2.2), m.mdfBase);
+      base.position.set(0, -0.7, 0);
+      assembly.add(base);
+
+      // Actuator Rear Clevis Bracket
+      const rearBracket = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.36), m.darkSteel);
+      rearBracket.position.set(-1.35, -0.45, 0);
+      assembly.add(rearBracket);
+
+      // Main Pivot Tower Brackets (Left & Right)
+      [-0.55, 0.55].forEach((z) => {
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.65, 0.12), m.darkSteel);
+        tower.position.set(0.45, -0.32, z);
+        assembly.add(tower);
+      });
+
+      // Linear Actuator Body + Motor Housing
+      const actGroup = new THREE.Group();
+      actGroup.position.set(-1.35, -0.35, 0);
+      const actBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.35, 20), m.aluminum);
+      actBody.rotation.z = -Math.PI / 2;
+      actBody.position.x = 0.68;
+      actGroup.add(actBody);
+
+      const actMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.55, 20), m.steel);
+      actMotor.rotation.z = -Math.PI / 2;
+      actMotor.position.set(0.32, 0.12, 0.22);
+      actGroup.add(actMotor);
+
+      // Extending Piston Rod
+      const actRod = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.1, 16), m.cyanAccent);
+      actRod.rotation.z = -Math.PI / 2;
+      actRod.position.x = 1.45;
+      actGroup.add(actRod);
+      assembly.add(actGroup);
+
+      // Articulated Hood Arm Group (Pivots at x=0.45, y=-0.05)
+      const hoodPivot = new THREE.Group();
+      hoodPivot.position.set(0.45, -0.05, 0);
+
+      [-0.55, 0.55].forEach((z) => {
+        // Primary Linkage Arm
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.12, 0.08), m.steel);
+        arm.position.set(0.65, 0.35, z);
+        arm.rotation.z = 0.45;
+        hoodPivot.add(arm);
+
+        // Hood Mounting Plate
+        const hoodPlate = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.06), m.aluminum);
+        hoodPlate.position.set(1.25, 0.72, z);
+        hoodPlate.rotation.z = -0.35;
+        hoodPivot.add(hoodPlate);
+
+        // Gas Spring Strut
+        const gasStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.15, 12), m.darkSteel);
+        gasStrut.position.set(0.45, 0.45, z * 0.75);
+        gasStrut.rotation.z = -0.55;
+        hoodPivot.add(gasStrut);
+      });
+
+      // Crossbar connecting both arms
+      const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.22, 16), m.amberAccent);
+      crossbar.rotation.x = Math.PI / 2;
+      crossbar.position.set(0.25, 0.15, 0);
+      hoodPivot.add(crossbar);
+
+      assembly.add(hoodPivot);
+      root.add(assembly);
+
+      // Smooth Kinematic Animation Loop
+      let phase = 0;
+      return (dt) => {
+        if (!isHero || heroMotionPlaying) {
+          phase += 0.018;
+        }
+        const s = (Math.sin(phase) + 1) * 0.5; // 0 to 1
+        hoodPivot.rotation.z = -0.35 + s * 0.72;
+        actRod.position.x = 1.25 + s * 0.48;
+        actGroup.rotation.z = 0.06 + s * 0.12;
+      };
+    }
+
+    // Procedural CAD 2: JAPI Open-Circuit Suction Wind Tunnel
+    function buildJapiTunnel(root) {
+      const m = getMaterials();
+      const tunnel = new THREE.Group();
+
+      // 4:1 Inlet Contraction (Right)
+      const coneGeo = new THREE.CylinderGeometry(0.55, 1.05, 1.25, 4);
+      coneGeo.rotateY(Math.PI / 4);
+      coneGeo.rotateZ(Math.PI / 2);
+      const contraction = new THREE.Mesh(coneGeo, m.steel);
+      contraction.position.set(1.55, 0.1, 0);
+      tunnel.add(contraction);
+
+      // Test Section Frame + Transparent Acrylic Windows (Center)
+      const testBox = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.92, 0.92), m.acrylic);
+      testBox.position.set(0, 0.1, 0);
+      tunnel.add(testBox);
+
+      const frameEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.86, 0.94, 0.94)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+      frameEdges.position.set(0, 0.1, 0);
+      tunnel.add(frameEdges);
+
+      // Base Electronics Drawer + Console
+      const baseDrawer = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.34, 0.94), m.darkSteel);
+      baseDrawer.position.set(0, -0.52, 0);
+      tunnel.add(baseDrawer);
+
+      const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.32), m.steel);
+      consoleBox.position.set(0.35, -0.48, 0.58);
+      consoleBox.rotation.x = -0.35;
+      tunnel.add(consoleBox);
+
+      // Diffuser / Outlet to Fan (Left)
+      const diffuser = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.48, 1.05, 24), m.steel);
+      diffuser.rotation.z = Math.PI / 2;
+      diffuser.position.set(-1.42, 0.1, 0);
+      tunnel.add(diffuser);
+
+      // Miniature F1 Model on Vertical Sting inside Test Section
+      const f1Body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 0.22), m.aluminum);
+      f1Body.position.set(0, -0.1, 0);
+      tunnel.add(f1Body);
+
+      const f1Wing = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.34), m.amberAccent);
+      f1Wing.position.set(-0.34, 0.02, 0);
+      tunnel.add(f1Wing);
+
+      const sting = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 10), m.cyanAccent);
+      sting.position.set(0, -0.26, 0);
+      tunnel.add(sting);
+
+      // Animated Airflow Streamlines
+      const particles = [];
+      for (let i = 0; i < 6; i++) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.02, 0.02), m.cyanAccent);
+        p.position.set((i * 0.55) - 1.2, -0.15 + (i % 3) * 0.22, ((i % 2) - 0.5) * 0.3);
+        tunnel.add(p);
+        particles.push(p);
+      }
+
+      root.add(tunnel);
+      return () => {
+        particles.forEach((p) => {
+          p.position.x -= 0.045;
+          if (p.position.x < -1.1) p.position.x = 1.2;
+        });
+      };
+    }
+
+    // Procedural CAD 3: Baja SAE A-Arm & Steel Welding Fixture
+    function buildBajaFixture(root) {
+      const m = getMaterials();
+      const grp = new THREE.Group();
+
+      // Perforated Steel Welding Table
+      const table = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 2.4), m.darkSteel);
+      table.position.y = -0.5;
+      grp.add(table);
+
+      // Laser-Cut Steel Locating Brackets
+      [[-1.1, -0.7], [-1.1, 0.7], [1.15, 0]].forEach(([x, z]) => {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.55), m.steel);
+        plate.position.set(x, -0.39, z);
+        grp.add(plate);
+        const tab = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.38, 0.28), m.amberAccent);
+        tab.position.set(x, -0.2, z);
+        grp.add(tab);
+      });
+
+      // Tubular 6061-T6 A-Arm (2 main tubes + extra support tube)
+      const tube1 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 2.35, 16), m.aluminum);
+      tube1.rotation.z = Math.PI / 2;
+      tube1.rotation.y = 0.30;
+      tube1.position.set(0.02, -0.05, -0.35);
+      grp.add(tube1);
+
+      const tube2 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 2.35, 16), m.aluminum);
+      tube2.rotation.z = Math.PI / 2;
+      tube2.rotation.y = -0.30;
+      tube2.position.set(0.02, -0.05, 0.35);
+      grp.add(tube2);
+
+      // Extra Support Tube (Config 2: +14.7% Stiffness)
+      const supportTube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.82, 16), m.cyanAccent);
+      supportTube.rotation.x = Math.PI / 2;
+      supportTube.position.set(-0.25, -0.05, 0);
+      grp.add(supportTube);
+
+      // Ball Joint Housing
+      const bj = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 20), m.steel);
+      bj.position.set(1.15, -0.05, 0);
+      grp.add(bj);
+
+      root.add(grp);
+      return null;
+    }
+
+    // Procedural CAD 4: Bosch ATV EPS Integration
+    function buildBoschEPS(root) {
+      const m = getMaterials();
+      const grp = new THREE.Group();
+
+      // Chassis Cross-Tube
+      const chassis = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 16), m.steel);
+      chassis.rotation.z = Math.PI / 2;
+      chassis.position.set(0, -0.55, 0);
+      grp.add(chassis);
+
+      // Custom Gusseted Mounting Brackets
+      [-0.85, 0.85].forEach((x) => {
+        const mount = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.65, 0.32), m.amberAccent);
+        mount.position.set(x, -0.2, 0);
+        grp.add(mount);
+      });
+
+      // Bosch EPS Rack Body
+      const rack = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.1, 20), m.cyanAccent);
+      rack.rotation.z = Math.PI / 2;
+      rack.position.set(0, 0.18, 0);
+      grp.add(rack);
+
+      // EPS Electric Motor Housing
+      const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.85, 20), m.darkSteel);
+      motor.rotation.z = Math.PI / 2;
+      motor.position.set(0.35, 0.45, -0.22);
+      grp.add(motor);
+
+      // Tie Rods (Left & Right)
+      [-1.45, 1.45].forEach((x) => {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 12), m.aluminum);
+        rod.rotation.z = Math.PI / 2;
+        rod.position.set(x, 0.18, 0);
+        grp.add(rod);
+      });
+
+      // Steering Column + U-Joint
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.15, 14), m.steel);
+      col.position.set(-0.65, 0.68, 0.35);
+      col.rotation.x = 0.55;
+      col.rotation.z = 0.2;
+      grp.add(col);
+
+      root.add(grp);
+      return null;
+    }
+
+    // Initialize All Three.js Viewers on Window Load
+    window.onload = function () {
+      try {
+        const heroViewer = new CADViewer('hero-cad-canvas', 'assets/models/assemproto.glb', (r) => buildHoodMechanism(r, true), {
+          camPos: [4.0, 2.6, 4.4],
+          autoRotate: true,
+          autoRotateSpeed: 0.75,
+        });
+
+        let showingFullScale = false;
+        const heroModelToggle = document.getElementById('heroModelToggle');
+        const heroModelLabel = document.getElementById('heroModelLabel');
+        if (heroModelToggle && heroModelLabel) {
+          heroModelToggle.addEventListener('click', () => {
+            showingFullScale = !showingFullScale;
+            if (showingFullScale) {
+              heroViewer.loadModel('assets/models/ensamblefullscale.glb');
+              heroModelLabel.textContent = 'JD 9RX • FULL-SCALE (.GLB)';
+              heroModelToggle.textContent = 'SWITCH: PROTOTYPE';
+            } else {
+              heroViewer.loadModel('assets/models/assemproto.glb');
+              heroModelLabel.textContent = 'JD 9RX • PROTOTYPE (.GLB)';
+              heroModelToggle.textContent = 'SWITCH: FULL-SCALE';
+            }
+          });
+        }
+
+        new CADViewer('cad-japi', 'assets/models/windtunnel.glb', buildJapiTunnel, {
+          camPos: [3.8, 2.2, 4.2],
+          autoRotateSpeed: 1.0,
+        });
+
+        new CADViewer('cad-jd', 'assets/models/assemproto.glb', (r) => buildHoodMechanism(r, false), {
+          camPos: [3.8, 2.4, 4.2],
+          autoRotateSpeed: 0.9,
+        });
+
+        new CADViewer('cad-baja', 'assets/models/fixturerightlowerreararmv3.glb', buildBajaFixture, {
+          camPos: [3.4, 2.8, 3.6],
+          autoRotateSpeed: 1.0,
+        });
+
+        new CADViewer('cad-bosch', 'assets/models/ensamblefinalpartefrontaldelbuggy.glb', buildBoschEPS, {
+          camPos: [3.6, 2.2, 4.0],
+          autoRotateSpeed: 1.0,
+        });
+
+        function animateAll(time) {
+          requestAnimationFrame(animateAll);
+          for (let i = 0; i < viewers.length; i++) {
+            viewers[i].update(time);
+          }
+        }
+        requestAnimationFrame(animateAll);
+      } catch (err) {
+        console.error('Three.js initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
