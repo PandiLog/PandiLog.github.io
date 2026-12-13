@@ -225,7 +225,7 @@
           </h1>
 
           <p class="font-serif text-lg sm:text-xl text-inkMuted dark:text-bpMuted leading-relaxed max-w-2xl mb-6">
-            Mechanical Engineering undergraduate (<span class="text-ink dark:text-bpText font-medium">#1 in Cohort, 94.55/100</span>) bridging FEA, CFD, and analytical mechanism design with hands-on manufacturing and automotive validation.
+            Mechanical Engineering undergraduate (<span class="text-ink dark:text-bpText font-medium">#1 in Cohort, 96.55/100</span>) bridging FEA, CFD, and analytical mechanism design with hands-on manufacturing and automotive validation.
           </p>
 
           <!-- Availability Pill -->
@@ -385,7 +385,7 @@
 
         <!-- Personal Card 3: #1 in Cohort -->
         <button type="button"
-          onclick="openMediaLightbox('assets/images/HighestAcademicAverage.jpeg', 'Academic Excellence — #1 Mechanical Engineering Cohort', 'Academic Excellence ceremony with the ITESM Mechanical Engineering Director (94.55/100).', 'image')"
+          onclick="openMediaLightbox('assets/images/HighestAcademicAverage.jpeg', 'Academic Excellence — #1 Mechanical Engineering Cohort', 'Academic Excellence ceremony with the ITESM Mechanical Engineering Director (96.55/100).', 'image')"
           class="project-card text-left group rounded-xl border border-paperBorder dark:border-bpBorder bg-paperCard/80 dark:bg-bpCard/80 overflow-hidden hover:border-cobalt/60 dark:hover:border-bpCyan/60">
           <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-paperBorder dark:border-bpBorder bg-paper dark:bg-bpBg">
             <img src="assets/images/HighestAcademicAverage.jpeg" alt="Academic Excellence ceremony with ITESM Director"
@@ -401,7 +401,7 @@
           </div>
           <div class="p-4">
             <p class="font-serif text-sm text-inkMuted dark:text-bpMuted leading-snug">
-              Academic Excellence ceremony with the ITESM Mechanical Engineering Director (94.55/100).
+              Academic Excellence ceremony with the ITESM Mechanical Engineering Director (96.55/100).
             </p>
           </div>
         </button>
@@ -463,7 +463,7 @@
             Academic Cohort
           </p>
           <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-0.5">
-            94.55/100 GPA &bull; Tecnológico de Monterrey
+            96.55/100 GPA &bull; Tecnológico de Monterrey
           </p>
         </div>
       </div>
@@ -960,7 +960,7 @@
             </div>
             <div class="border-l-2 border-paperBorder dark:border-bpBorder pl-4">
               <h3 class="font-semibold text-ink dark:text-bpText">Academic Excellence &mdash; Mechanical Engineering Cohort</h3>
-              <p class="font-mono text-[11px] text-inkMuted dark:text-bpMuted mt-0.5">Tecnológico de Monterrey (ITESM) &bull; 94.55/100 GPA</p>
+              <p class="font-mono text-[11px] text-inkMuted dark:text-bpMuted mt-0.5">Tecnológico de Monterrey (ITESM) &bull; 96.55/100 GPA</p>
               <p class="font-serif text-sm text-inkMuted dark:text-bpMuted mt-1">
                 Recognized for achieving the highest academic average in the Mechanical Engineering cohort.
               </p>
@@ -1602,6 +1602,48 @@
       });
     }
 
+    // Procedural Studio Environment Map (eliminates dull/dark reflections on metallic SolidWorks .glb exports)
+    function createStudioEnvMap(renderer) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x1e293b);
+
+      const panelMatTop = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const panelMatWarm = new THREE.MeshBasicMaterial({ color: 0xfff7ed });
+      const panelMatCool = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+      const panelMatFloor = new THREE.MeshBasicMaterial({ color: 0x475569 });
+
+      const topLight = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), panelMatTop);
+      topLight.position.set(0, 8, 0);
+      topLight.rotation.x = Math.PI / 2;
+      envScene.add(topLight);
+
+      const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), panelMatWarm);
+      leftPanel.position.set(-8, 2, 3);
+      leftPanel.rotation.y = Math.PI / 2;
+      envScene.add(leftPanel);
+
+      const rightPanel = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), panelMatCool);
+      rightPanel.position.set(8, 2, -3);
+      rightPanel.rotation.y = -Math.PI / 2;
+      envScene.add(rightPanel);
+
+      const frontPanel = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), panelMatTop);
+      frontPanel.position.set(0, 3, 9);
+      frontPanel.rotation.y = Math.PI;
+      envScene.add(frontPanel);
+
+      const floorPanel = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), panelMatFloor);
+      floorPanel.position.set(0, -6, 0);
+      floorPanel.rotation.x = -Math.PI / 2;
+      envScene.add(floorPanel);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return envRT.texture;
+    }
+
     class CADViewer {
       constructor(containerId, glbPath, buildProceduralFn, options = {}) {
         this.container = document.getElementById(containerId);
@@ -1611,7 +1653,7 @@
         const h = this.container.clientHeight || 300;
 
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(options.fov || 38, w / h, 0.01, 1000);
+        this.camera = new THREE.PerspectiveCamera(options.fov || 38, w / h, 0.01, 2000);
         this.camera.position.set(...(options.camPos || [4.2, 3.0, 4.6]));
 
         this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -1620,26 +1662,31 @@
         this.renderer.setClearColor(0x000000, 0); // Fully transparent canvas
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.15;
+        this.renderer.toneMappingExposure = 1.28;
         this.container.appendChild(this.renderer.domElement);
 
-        // Studio Engineering Lighting (bright enough for metallic SolidWorks exports)
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+        // Apply Procedural Studio Environment for crisp metallic & painted CAD appearance
+        try {
+          this.scene.environment = createStudioEnvMap(this.renderer);
+        } catch (e) {}
+
+        // Crisp 3-Point Studio Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
         this.scene.add(ambientLight);
 
-        const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 1.0);
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.9);
         this.scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
         keyLight.position.set(6, 10, 7);
         this.scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.7);
-        fillLight.position.set(-6, -4, 6);
+        const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.75);
+        fillLight.position.set(-6, 3, 6);
         this.scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.6);
-        rimLight.position.set(-6, 5, -6);
+        const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.5);
+        rimLight.position.set(-6, 5, -7);
         this.scene.add(rimLight);
 
         // OrbitControls
@@ -1655,9 +1702,6 @@
         this.scene.add(this.root);
         this.animateFn = null;
         this.buildProceduralFn = buildProceduralFn;
-        this.statusBadge = this.container.parentElement
-          ? this.container.parentElement.querySelector('[data-cad-status]') || null
-          : null;
 
         this.loadModel(glbPath);
 
@@ -1678,7 +1722,7 @@
         if (glbPath && THREE.GLTFLoader && window.location.protocol !== 'file:') {
           const loader = new THREE.GLTFLoader();
 
-          // Enable Draco decompression for Blender / SolidWorks compressed .glb exports
+          // Enable Draco decompression for compressed .glb exports
           if (THREE.DRACOLoader) {
             const dracoLoader = new THREE.DRACOLoader();
             dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
@@ -1689,33 +1733,80 @@
             glbPath,
             (gltf) => {
               const model = gltf.scene;
-              // Normalize materials so metallic SolidWorks parts stay clearly visible without an HDRI
+              let meshCount = 0;
+
+              // Enhance SolidWorks / Blender PBR materials for crisp studio lighting
               model.traverse((node) => {
-                if (node.isMesh && node.material) {
-                  const mats = Array.isArray(node.material) ? node.material : [node.material];
-                  mats.forEach((mat) => {
-                    mat.side = THREE.DoubleSide;
-                    if (typeof mat.metalness === 'number' && mat.metalness > 0.65) {
-                      mat.metalness = 0.55;
-                    }
-                    if (typeof mat.roughness === 'number' && mat.roughness < 0.25) {
-                      mat.roughness = 0.35;
-                    }
-                  });
+                if (node.isMesh) {
+                  meshCount++;
+                  node.frustumCulled = false;
+                  if (node.material) {
+                    const mats = Array.isArray(node.material) ? node.material : [node.material];
+                    mats.forEach((mat) => {
+                      mat.side = THREE.DoubleSide;
+                      if (typeof mat.envMapIntensity === 'number') {
+                        mat.envMapIntensity = 1.25;
+                      }
+                      if (typeof mat.metalness === 'number' && mat.metalness > 0.8) {
+                        mat.metalness = 0.72;
+                      }
+                      if (typeof mat.roughness === 'number' && mat.roughness < 0.18) {
+                        mat.roughness = 0.22;
+                      }
+                      // Fix SolidWorks exports where opaque parts accidentally get opacity=0
+                      if (mat.transparent && mat.opacity === 0) {
+                        mat.transparent = false;
+                        mat.opacity = 1;
+                      }
+                      mat.needsUpdate = true;
+                    });
+                  }
                 }
               });
 
-              const box = new THREE.Box3().setFromObject(model);
+              if (meshCount === 0) {
+                console.warn('[CADViewer] .glb contained 0 meshes:', glbPath);
+                this.animateFn = this.buildProceduralFn(this.root);
+                return;
+              }
+
+              // Compute exact bounding box strictly from meshes after matrix update
+              model.updateMatrixWorld(true);
+              const box = new THREE.Box3();
+              model.traverse((node) => {
+                if (node.isMesh && node.geometry) {
+                  node.geometry.computeBoundingBox();
+                  if (node.geometry.boundingBox && !node.geometry.boundingBox.isEmpty()) {
+                    const meshBox = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+                    box.union(meshBox);
+                  }
+                }
+              });
+
+              if (box.isEmpty()) {
+                box.setFromObject(model);
+              }
+
               const size = box.getSize(new THREE.Vector3());
               const center = box.getCenter(new THREE.Vector3());
-              const maxDim = Math.max(size.x, size.y, size.z) || 1;
+              const maxDim = Math.max(size.x, size.y, size.z);
+
+              if (!isFinite(maxDim) || maxDim <= 0) {
+                console.warn('[CADViewer] Invalid bounding box for .glb:', glbPath);
+                this.animateFn = this.buildProceduralFn(this.root);
+                return;
+              }
+
               const scale = 3.2 / maxDim;
-              model.scale.setScalar(scale);
-              model.position.sub(center.multiplyScalar(scale));
-              this.root.add(model);
+              const wrapper = new THREE.Group();
+              model.position.set(-center.x, -center.y, -center.z);
+              wrapper.add(model);
+              wrapper.scale.setScalar(scale);
+
+              this.root.add(wrapper);
               this.controls.target.set(0, 0, 0);
               this.controls.update();
-              console.info('[CADViewer] Loaded real .glb:', glbPath);
+              console.info('[CADViewer] Loaded real .glb:', glbPath, '| meshes:', meshCount);
             },
             undefined,
             (err) => {
